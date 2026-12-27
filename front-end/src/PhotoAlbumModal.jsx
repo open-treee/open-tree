@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import PhotoPicker from './PhotoPicker';
-import { folderName } from './photoFiles';
+import { folderName } from './fileEntries';
+import FilePicker from './FilePicker';
 import { postPhotoForm } from './photoRequests';
 import { usePhotoUpload } from './usePhotoUpload';
 
@@ -30,7 +30,7 @@ function PhotoAlbumModal({ path, onCreated, onClose }) {
   const [isSaving, setIsSaving] = useState(false);
   const [facebookLink, setFacebookLink] = useState('');
   const [error, setError] = useState('');
-  const title = album?.title ?? typedTitle ?? folderName(upload.files) ?? '';
+  const title = album?.title ?? typedTitle ?? folderName(upload.accepted) ?? '';
   const submitLabel = album ? 'Upload the rest' : 'Create album';
   const albumUrl = facebookAlbumUrl(facebookLink.trim());
 
@@ -76,7 +76,7 @@ function PhotoAlbumModal({ path, onCreated, onClose }) {
         <button type="button" className="import-modal-close" aria-label="Close" disabled={isSaving} onClick={close}>✕</button>
       </div>
       <form className="import-modal-form" onSubmit={createAlbum} aria-busy={isSaving}>
-        <PhotoPicker upload={upload} />
+        <FilePicker upload={upload} />
         <label>
           Album title
           <input
@@ -90,7 +90,7 @@ function PhotoAlbumModal({ path, onCreated, onClose }) {
         {error && <p className="import-modal-error" role="alert">{error}</p>}
         <div className="import-modal-actions">
           {album && !isSaving && <button type="button" className="import-modal-secondary" onClick={close}>Done</button>}
-          <button type="submit" className="import-modal-primary" disabled={isSaving || (album && !upload.photos.length)}>
+          <button type="submit" className="import-modal-primary" disabled={isSaving || (album && !upload.accepted.length)}>
             {isSaving ? 'Saving…' : submitLabel}
           </button>
         </div>

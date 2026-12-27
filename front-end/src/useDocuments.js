@@ -2,15 +2,17 @@ import { useCallback, useEffect, useState } from 'react';
 import axios from './axiosConfig';
 
 export const documentsPath = '/api/documents';
+export const documentGroupsPath = '/api/document_groups';
 
 export const useDocuments = (field, ownerId) => {
-  const [documents, setDocuments] = useState(null);
+  const [library, setLibrary] = useState(null);
   const [error, setError] = useState('');
 
   const load = useCallback(async (signal) => {
+    const options = { params: field && { [field]: ownerId }, signal };
     try {
-      const { data } = await axios.get(documentsPath, { params: field && { [field]: ownerId }, signal });
-      setDocuments(data);
+      const [documents, groups] = await Promise.all([documentsPath, documentGroupsPath].map((path) => axios.get(path, options)));
+      setLibrary({ documents: documents.data, groups: groups.data });
       setError('');
     } catch {
       if (!signal?.aborted) setError('Could not load the documents. Refresh the page.');
@@ -23,5 +25,5 @@ export const useDocuments = (field, ownerId) => {
     return () => controller.abort();
   }, [load]);
 
-  return { documents, error, reload: () => load() };
+  return { library, error, reload: () => load() };
 };

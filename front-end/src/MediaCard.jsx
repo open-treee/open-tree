@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
+import { addedOn } from './addedOn';
 import axios from './axiosConfig';
 import { useRequest } from './useRequest';
 
 const previewLength = 600;
 const previewLines = 10;
-const dateFormat = { year: 'numeric', month: 'long', day: 'numeric' };
 
 const isLong = (text) => text.length > previewLength || text.split('\n').length > previewLines;
 
@@ -35,7 +35,7 @@ function MediaCard({ item, heading, text, path, links, onEdit, onDeleted, childr
         )}
       </div>
       <div className="media-card-actions">
-        <small>Added {new Date(item.created_at).toLocaleDateString(undefined, dateFormat)}</small>
+        <small>{addedOn(item)}</small>
         <button type="button" className="photo-panel-link" disabled={isSaving} onClick={() => onEdit(item)}>Edit</button>
         {links}
         {item.download_url && <a className="photo-panel-link" href={item.download_url}>Download</a>}
@@ -48,12 +48,12 @@ function MediaCard({ item, heading, text, path, links, onEdit, onDeleted, childr
 
 MediaCard.propTypes = {
   item: PropTypes.shape({
-    id: PropTypes.number.isRequired,
+    id: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
     name: PropTypes.string.isRequired,
     download_url: PropTypes.string,
     created_at: PropTypes.string.isRequired,
   }).isRequired,
-  heading: PropTypes.string,
+  heading: PropTypes.node,
   text: PropTypes.string,
   path: PropTypes.string.isRequired,
   links: PropTypes.node,

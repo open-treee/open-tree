@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  documentGroupFrom,
+  documentGroupPath,
+  documentPageFrom,
+  documentPagePath,
   familyLinkFrom,
   familyTreePath,
   filterFamilyTrees,
@@ -102,4 +106,13 @@ test('links to a person page and to the person in the tree, and reads both back'
   assert.equal(personPageFrom('/'), null);
   assert.equal(personPageFrom('/people/abc-1/photos'), null);
   assert.equal(personLinkFrom(new URL(personTreePath('abc-1'), 'http://localhost').search).personId, 'abc-1');
+});
+
+test('links to the page of a document and to a group on the documents page, and reads both back', () => {
+  const documentId = '24f0582c-da06-44d6-88f1-96c94ba9fba2';
+
+  assert.equal(documentPageFrom(documentPagePath(documentId)), documentId);
+  assert.equal(documentPageFrom('/documents'), null);
+  assert.equal(documentGroupFrom(new URL(documentGroupPath(3), 'http://localhost').search), 3);
+  assert.equal(documentGroupFrom(''), null);
 });

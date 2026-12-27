@@ -1,53 +1,47 @@
 import PropTypes from 'prop-types';
+import CopyLinkButton from './CopyLinkButton';
+import DocumentOwner from './DocumentOwner';
 import DocumentPreview from './DocumentPreview';
 import { opensInBrowser } from './documentFile';
-import { ownerPath } from './documentOwners';
+import { documentPagePath } from './familyTreeSelection';
 import MediaCard from './MediaCard';
-import { PersonAvatars } from './PersonAvatar';
 import { documentsPath } from './useDocuments';
 
-const avatarSize = 24;
-
-function DocumentCard({ item, showsOwner, onEdit, onDeleted }) {
-  const { owner } = item;
+function DocumentCard({ item, showsOwner = false, onEdit, onDeleted }) {
+  const pagePath = documentPagePath(item.id);
 
   return (
     <MediaCard
       item={item}
-      heading={item.name}
+      heading={<a href={pagePath}>{item.name}</a>}
       text={item.description}
       path={documentsPath}
-      links={opensInBrowser(item) && (
-        <a className="photo-panel-link" href={item.file_url} target="_blank" rel="noreferrer">Open</a>
+      links={(
+        <>
+          {opensInBrowser(item) && (
+            <a className="photo-panel-link" href={item.file_url} target="_blank" rel="noreferrer">Open</a>
+          )}
+          <CopyLinkButton path={pagePath} className="photo-panel-link" />
+        </>
       )}
       onEdit={onEdit}
       onDeleted={onDeleted}
     >
       <DocumentPreview item={item} />
-      {showsOwner && owner && (
-        <a className="document-card-owner" href={ownerPath(owner)}>
-          <PersonAvatars people={owner.people} size={avatarSize} />
-          <span>{owner.name}</span>
-        </a>
-      )}
-      {showsOwner && !owner && <p className="document-card-owner">Not linked to a person or a family</p>}
+      {showsOwner && <DocumentOwner owner={item.owner} />}
     </MediaCard>
   );
 }
 
 DocumentCard.propTypes = {
   item: PropTypes.shape({
+    id: PropTypes.string.isRequired,
     name: PropTypes.string.isRequired,
     description: PropTypes.string,
     file_url: PropTypes.string.isRequired,
-    owner: PropTypes.shape({
-      kind: PropTypes.string.isRequired,
-      id: PropTypes.string.isRequired,
-      name: PropTypes.string.isRequired,
-      people: PropTypes.arrayOf(PropTypes.object).isRequired,
-    }),
+    owner: PropTypes.object,
   }).isRequired,
-  showsOwner: PropTypes.bool.isRequired,
+  showsOwner: PropTypes.bool,
   onEdit: PropTypes.func.isRequired,
   onDeleted: PropTypes.func.isRequired,
 };

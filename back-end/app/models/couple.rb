@@ -39,6 +39,7 @@ class Couple < ApplicationRecord
     belongs_to :woman, inverse_of: :couples_as_woman
   end
   has_many :documents, dependent: :nullify, inverse_of: :couple
+  has_many :document_groups, dependent: :nullify, inverse_of: :couple
 
   include AdminAuthorship
   include Trackable
@@ -90,7 +91,7 @@ class Couple < ApplicationRecord
   private_class_method :childless_singles
 
   def absorb!(couple)
-    couple.documents.update_all(couple_id: id)
+    [couple.documents, couple.document_groups].each { |records| records.update_all(couple_id: id) }
     couple.destroy!
   end
 

@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import PropTypes from 'prop-types';
 import axios from './axiosConfig';
+import { countDocuments } from './documentLibrary';
 import { ownerFields, personKind, personOwner } from './documentOwners';
 import Documents from './Documents';
 import MediaItems from './MediaItems';
@@ -20,7 +21,7 @@ function PersonMedia({ person }) {
   const [photoCount, setPhotoCount] = useState();
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
-  const { documents, error: documentsError, reload } = useDocuments(ownerFields[personKind], person.id);
+  const { library, error: documentsError, reload } = useDocuments(ownerFields[personKind], person.id);
   const personPath = `/api/people/${person.id}`;
   const path = `${personPath}/media_items`;
 
@@ -38,7 +39,7 @@ function PersonMedia({ person }) {
   const tabs = [
     { id: photoTab, label: 'Photo', count: photoCount },
     ...mediaKinds.map(({ kind, label }) => ({ id: kind, label, count: itemsOf(kind)?.length })),
-    { id: documentsTab, label: 'Documents', count: documents?.length },
+    { id: documentsTab, label: 'Documents', count: library ? countDocuments(library) : undefined },
   ];
   const panelProps = (tabId) => ({
     id: panelElementId(id, tabId),
@@ -71,7 +72,7 @@ function PersonMedia({ person }) {
       ))}
       <div {...panelProps(documentsTab)}>
         <Documents
-          documents={documents}
+          library={library}
           error={documentsError}
           owner={personOwner(person)}
           emptyText="No documents yet. Keep certificates, letters, scans or tables here."

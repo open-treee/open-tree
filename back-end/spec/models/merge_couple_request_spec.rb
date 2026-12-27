@@ -60,6 +60,8 @@ RSpec.describe MergeCoupleRequest do
     story = FactoryBot.create(:media_item, person: family[:ivan_b])
     passport = FactoryBot.create(:document, person: family[:ivan_b])
     wedding_certificate = FactoryBot.create(:document, couple: family[:couple_b])
+    letters = FactoryBot.create(:document_group, person: family[:ivan_b])
+    house = FactoryBot.create(:document_group, couple: family[:couple_b])
     author = Author.for_person(family[:ivan_b]).tap(&:save!)
     frame = { x: 0.1, y: 0.1, width: 0.2, height: 0.2 }
     photo.tags.create!(person: family[:ivan_b], **frame)
@@ -77,8 +79,8 @@ RSpec.describe MergeCoupleRequest do
     expect(Couple.exists?(family[:couple_b].id)).to be false
     expect(family[:couple_a].reload.start_date).to eq '1971'
     expect(family[:ivan].reload).to have_attributes(first_name: 'Ivan Sr.', birth_date: '1948')
-    expect([photo, story, passport, author, rejection].map { |each| each.reload.person }).to all eq(family[:ivan])
-    expect(wedding_certificate.reload.couple).to eq family[:couple_a]
+    expect([photo, story, passport, letters, author, rejection].map { |each| each.reload.person }).to all eq(family[:ivan])
+    expect([wedding_certificate, house].map { |each| each.reload.couple }).to all eq(family[:couple_a])
     expect([photo, shared_photo].map { |each| each.tags.reload.sole.person }).to all eq(family[:ivan])
     expect(family[:ivan].possible_ancestors).to contain_exactly(possible_ancestor)
     expect(family[:olga].reload).to have_attributes(father: family[:ivan], mother: family[:anna])

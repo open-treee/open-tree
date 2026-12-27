@@ -7,6 +7,7 @@ const subjectLabels = {
   PhotoComment: 'photo comment',
   MediaItem: 'media',
   Document: 'document',
+  DocumentGroup: 'group of documents',
 };
 
 const actionLabels = {
@@ -37,6 +38,7 @@ const fieldLabels = {
   person_id: 'Person',
   couple_id: 'Family',
   album_id: 'Album',
+  document_group_id: 'Group',
   author_id: 'Author',
 };
 

@@ -2,46 +2,52 @@
 
 module Api
   class DocumentsController < BaseController
+    include OwnerAssignment
+
     rescue_from ActiveSupport::MessageVerifier::InvalidSignature do
       render json: { error: 'Choose a file to upload.' }, status: :unprocessable_entity
     end
 
     def index
       no_store
-      render json: documents.newest_first.with_details.map { |document| document_json(document) }
+      render json: owned(Document.ungrouped).newest_first.with_details.map { |document| document_json(document) }
+    end
+
+    def show
+      no_store
+      render json: find_document.decorate.details
     end
 
     def create
-      document = Document.create!(document_params(:file))
+      document = documents.new(document_params(:file, :folder))
+      copy = document.copy_in_group
+      return render json: document_json(copy) if copy
+
+      document.save!
       render json: document_json(document), status: :created
     end
 
     def update
-      document = Document.find(params[:id])
+      document = find_document
       document.update!(document_params)
       render json: document_json(document)
     end
 
     def destroy
-      Document.find(params[:id]).destroy!
+      find_document.destroy!
       head :no_content
     end
 
     private
 
-    def documents
-      return Document.of_person_and_families(Person.find_by!(uuid: params[:person_id])) if params.key?(:person_id)
-      return Couple.find_by!(uuid: params[:couple_id]).documents if params.key?(:couple_id)
+    def find_document = Document.find_by!(uuid: params[:id])
 
-      Document.all
+    def documents
+      params.key?(:document_group_id) ? DocumentGroup.find(params[:document_group_id]).documents : Document
     end
 
-    def document_params(*file)
-      attributes = params.require(:document).permit(:title, :description, :person_id, :couple_id, *file)
-      { person_id: Person, couple_id: Couple }.each do |key, owner|
-        attributes[key] = owner.find_by!(uuid: attributes[key]).id if attributes[key].present?
-      end
-      attributes
+    def document_params(*new_record_keys)
+      with_owner_ids(params.require(:document).permit(:title, :description, :person_id, :couple_id, *new_record_keys))
     end
 
     def document_json(document) = document.decorate.attributes

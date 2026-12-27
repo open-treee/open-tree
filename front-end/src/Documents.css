@@ -1,5 +1,74 @@
-.documents .import-modal-primary + p {
+.documents > .person-photo-actions + p {
   margin-top: 0.75rem;
+}
+
+.document-group {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.document-group[aria-current='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.document-group > :not(summary) {
+  margin: 0 1rem 1rem;
+}
+
+.document-group summary {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.document-group summary::-webkit-details-marker {
+  display: none;
+}
+
+.document-group summary:hover {
+  background: var(--surface-subtle);
+}
+
+.document-group summary::after {
+  content: '';
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin: 0 0.25rem 0.1875rem auto;
+  border: solid var(--text-secondary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.document-group[open] summary::after {
+  margin-bottom: -0.1875rem;
+  transform: rotate(225deg);
+}
+
+.document-group summary strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.document-group summary small {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.document-group h4 {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.document-group .media-list {
+  margin-top: 0.5rem;
 }
 
 .documents .media-list {
@@ -24,6 +93,49 @@
 
 .documents-page .tab-list {
   margin: 0.75rem 0 1rem;
+}
+
+.document-page {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.document-page h1 {
+  overflow-wrap: anywhere;
+}
+
+.document-page-file {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.document-page .person-photo-actions {
+  align-items: stretch;
+}
+
+.document-page .person-photo-actions > * {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.document-page .import-modal-secondary {
+  color: var(--text);
+}
+
+.document-page iframe {
+  width: 100%;
+  height: max(30rem, 80vh);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: #fff;
+  color-scheme: light;
+}
+
+.document-page .document-photo img {
+  aspect-ratio: auto;
+  max-height: 80vh;
 }
 
 dialog.family-documents {

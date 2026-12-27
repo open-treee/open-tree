@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import FormDialog from './FormDialog';
+import RecordDialog from './RecordDialog';
 
 const descriptionRows = 3;
 const textRows = 14;
@@ -10,7 +10,7 @@ function MediaItemModal({ mediaKind, item, path, onSaved, onClose }) {
   const needsFile = !isWritten && !item;
 
   return (
-    <FormDialog
+    <RecordDialog
       title={`${item ? 'Edit' : 'Add'} ${noun}`}
       className={isWritten ? 'media-text-modal' : ''}
       path={path}
@@ -45,7 +45,7 @@ function MediaItemModal({ mediaKind, item, path, onSaved, onClose }) {
           </label>
         </>
       )}
-    </FormDialog>
+    </RecordDialog>
   );
 }
 

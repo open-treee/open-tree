@@ -30,7 +30,7 @@
 # The subject may be gone (a hard-deleted person), so its name is kept with the entry.
 class Activity < ApplicationRecord
   ACTIONS = %w[created updated deleted restored].freeze
-  SUBJECT_TYPES = %w[Person Couple Photo PhotoComment MediaItem Document].freeze
+  SUBJECT_TYPES = %w[Person Couple Photo PhotoComment MediaItem Document DocumentGroup].freeze
   PAGE_SIZE = 50
 
   belongs_to :person, optional: true

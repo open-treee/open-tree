@@ -7,7 +7,7 @@ export const noOwnerKind = 'none';
 
 export const ownerFields = { [personKind]: 'person_id', [familyKind]: 'couple_id' };
 
-const everyDocument = 'all';
+export const everyDocument = 'all';
 const ownerPaths = { [personKind]: personPagePath, [familyKind]: familyTreePath };
 const coupleRoles = ['man', 'woman'];
 
@@ -21,10 +21,6 @@ export const documentFilters = [
 export const ownerKind = (owner) => owner?.kind ?? noOwnerKind;
 
 export const ownerPath = ({ kind, id }) => ownerPaths[kind](id);
-
-export const filterDocuments = (documents, filterId) => (
-  filterId === everyDocument ? documents : documents.filter(({ owner }) => ownerKind(owner) === filterId)
-);
 
 export const personOwner = ({ id, name, avatar_url: avatarUrl }) => (
   { kind: personKind, id, name, people: [{ name, avatar_url: avatarUrl }] }

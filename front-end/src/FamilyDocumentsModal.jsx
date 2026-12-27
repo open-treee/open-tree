@@ -7,7 +7,7 @@ import { useDocuments } from './useDocuments';
 function FamilyDocumentsModal({ family, onClose }) {
   const dialogRef = useRef(null);
   const titleId = useId();
-  const { documents, error, reload } = useDocuments(ownerFields[familyKind], family.id);
+  const { library, error, reload } = useDocuments(ownerFields[familyKind], family.id);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -34,7 +34,7 @@ function FamilyDocumentsModal({ family, onClose }) {
         <button type="button" className="import-modal-close" aria-label="Close" onClick={onClose}>✕</button>
       </div>
       <Documents
-        documents={documents}
+        library={library}
         error={error}
         owner={familyOwner(family)}
         emptyText="No documents of this family yet. Keep marriage certificates, deeds or shared letters here."

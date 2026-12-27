@@ -14,7 +14,7 @@ const choices = [
   { kind: noOwnerKind, label: 'No one' },
 ];
 
-function DocumentOwnerFields({ initialOwner = null, isSaving, onReadyChange }) {
+function DocumentOwnerFields({ record = 'document', legend = 'Whose document is this?', initialOwner = null, isSaving, onReadyChange }) {
   const [kind, setKind] = useState(ownerKind(initialOwner));
   const [owner, setOwner] = useState(initialOwner);
   const initialQuery = initialOwner?.people[0]?.name;
@@ -33,7 +33,7 @@ function DocumentOwnerFields({ initialOwner = null, isSaving, onReadyChange }) {
 
   return (
     <fieldset className="document-owner" disabled={isSaving}>
-      <legend>Whose document is this?</legend>
+      <legend>{legend}</legend>
       <div className="document-owner-kinds">
         {choices.map((choice) => (
           <label key={choice.kind}>
@@ -43,7 +43,7 @@ function DocumentOwnerFields({ initialOwner = null, isSaving, onReadyChange }) {
         ))}
       </div>
       {Object.entries(ownerFields).map(([fieldKind, field]) => (
-        <input key={field} type="hidden" name={`document[${field}]`} value={owner?.kind === fieldKind ? owner.id : ''} />
+        <input key={field} type="hidden" name={`${record}[${field}]`} value={owner?.kind === fieldKind ? owner.id : ''} />
       ))}
       {owner && (
         <div className="document-owner-chosen">
@@ -73,6 +73,8 @@ function DocumentOwnerFields({ initialOwner = null, isSaving, onReadyChange }) {
 }
 
 DocumentOwnerFields.propTypes = {
+  record: PropTypes.string,
+  legend: PropTypes.string,
   initialOwner: PropTypes.shape({
     kind: PropTypes.string.isRequired,
     id: PropTypes.string.isRequired,
