@@ -26,7 +26,7 @@ RSpec.describe AdminUser do
   describe 'reset_password_token uniqueness' do
     it 'rejects a token that is already taken' do
       FactoryBot.create(:admin_user, reset_password_token: 'token')
-      duplicate = FactoryBot.build(:admin_user, email: 'other@admin.com', reset_password_token: 'token')
+      duplicate = FactoryBot.build(:admin_user, email: 'other@example.com', reset_password_token: 'token')
 
       expect(duplicate).not_to be_valid
       expect(duplicate.errors[:reset_password_token]).to be_present
@@ -35,7 +35,7 @@ RSpec.describe AdminUser do
     it 'allows several admins without a token' do
       FactoryBot.create(:admin_user)
 
-      expect(FactoryBot.build(:admin_user, email: 'other@admin.com')).to be_valid
+      expect(FactoryBot.build(:admin_user, email: 'other@example.com')).to be_valid
     end
   end
 end

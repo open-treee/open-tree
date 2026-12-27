@@ -32,7 +32,7 @@ RSpec.describe 'API admin authorship' do
     end
 
     it 'keeps the creator and editor chosen in the form' do
-      other_admin = FactoryBot.create(:admin_user, email: 'editor@admin.com')
+      other_admin = FactoryBot.create(:admin_user, email: 'editor@example.com')
 
       patch "/api/people/#{ivan.uuid}",
             params: { person: { first_name: 'Petr', created_by_id: other_admin.id, edited_by_id: other_admin.id } }

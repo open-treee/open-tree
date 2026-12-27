@@ -81,6 +81,6 @@ The phone apps and browser extensions are in separate repositories that are not 
 
 ## Licence
 
-Open Tree is under the [MIT License](LICENSE).
+Open Tree's original code is under the [MIT License](LICENSE).
 
-`front-end/public/face-models` comes from [@vladmandic/face-api](https://github.com/vladmandic/face-api), MIT.
+`front-end/public/face-models` comes from [@vladmandic/face-api](https://github.com/vladmandic/face-api) and retains its upstream MIT license in [`front-end/public/face-models/LICENSE`](front-end/public/face-models/LICENSE).

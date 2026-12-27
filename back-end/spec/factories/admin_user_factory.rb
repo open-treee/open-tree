@@ -22,7 +22,7 @@
 #
 FactoryBot.define do
   factory :admin_user, class: 'AdminUser' do
-    email { 'admin@admin.com' }
+    email { 'admin@example.com' }
     password { 'password' }
   end
 end
