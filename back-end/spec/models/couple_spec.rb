@@ -45,4 +45,26 @@ RSpec.describe Couple do
       expect(described_class.full_name_eq('Postaichuk')).to contain_exactly(couple)
     end
   end
+
+  describe 'documents of a family with one person' do
+    let(:father) { FactoryBot.create(:person, gender: 'male') }
+    let(:mother) { FactoryBot.create(:person, gender: 'female') }
+    let!(:documents) do
+      [FactoryBot.create(:document, couple: described_class.create!(man: father)),
+       FactoryBot.create(:document, couple: described_class.create!(woman: mother))]
+    end
+
+    it 'stay with the family when the two people become a pair' do
+      couple = described_class.pair!(father, mother, { man: father, woman: mother })
+
+      expect(described_class.all).to eq [couple]
+      expect(couple.documents).to match_array(documents)
+    end
+
+    it 'stay with the family when the two people get a child' do
+      FactoryBot.create(:person, father:, mother:)
+
+      expect(described_class.sole.documents).to match_array(documents)
+    end
+  end
 end

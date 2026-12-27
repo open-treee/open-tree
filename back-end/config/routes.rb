@@ -50,6 +50,7 @@ Rails.application.routes.draw do
     resources :albums, only: %i[index create update destroy] do
       resources :photos, only: %i[create update destroy]
     end
+    resources :documents, only: %i[index create update destroy]
     resources :unread_photos, only: :index
     resources :activities, only: :index
     resources :authors, only: :index do

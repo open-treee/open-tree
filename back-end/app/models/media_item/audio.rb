@@ -21,7 +21,7 @@
 #  person_id  (person_id => people.id)
 #
 class MediaItem
-  class Audio < Upload
+  class Audio < Recording
     SHARED_CONTAINERS = %w[video/mp4 video/webm].freeze
     CONTENT_TYPES = %w[
       audio/mpeg audio/mp4 audio/aac audio/x-wav audio/ogg audio/vorbis audio/opus audio/webm audio/flac

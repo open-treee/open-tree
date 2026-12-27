@@ -21,12 +21,7 @@
 #  person_id  (person_id => people.id)
 #
 class MediaItem
-  class Document < Upload
-    CONTENT_TYPES = %w[
-      application/pdf text/plain text/csv
-      application/msword application/vnd.openxmlformats-officedocument.wordprocessingml.document
-      application/vnd.ms-excel application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
-    ].concat(ImageUpload::CONTENT_TYPES).freeze
-    FORMATS = 'a PDF, JPEG, PNG, WebP, TXT, CSV, Excel or Word file'
+  class Recording < MediaItem
+    include FileValidation
   end
 end

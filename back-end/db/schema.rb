@@ -67,7 +67,7 @@ ActiveRecord::Schema[7.1].define() do
     t.index ["person_id"], name: "index_activities_on_person_id"
     t.index ["subject_type", "subject_id"], name: "index_activities_on_subject_type_and_subject_id"
     t.check_constraint "action IN ('created', 'updated', 'deleted', 'restored')", name: "activities_action_check"
-    t.check_constraint "subject_type IN ('Person', 'Couple', 'Photo', 'PhotoComment', 'MediaItem')", name: "activities_subject_type_check"
+    t.check_constraint "subject_type IN ('Person', 'Couple', 'Photo', 'PhotoComment', 'MediaItem', 'Document')", name: "activities_subject_type_check"
   end
 
   create_table "admin_users", force: :cascade do |t|
@@ -128,6 +128,18 @@ ActiveRecord::Schema[7.1].define() do
     t.index ["uuid"], name: "index_couples_on_uuid", unique: true
     t.index ["woman_id"], name: "index_couples_on_woman_id"
     t.check_constraint "man_id <> woman_id", name: "couples_distinct_partners"
+  end
+
+  create_table "documents", force: :cascade do |t|
+    t.integer "person_id"
+    t.integer "couple_id"
+    t.string "title"
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["couple_id"], name: "index_documents_on_couple_id"
+    t.index ["person_id"], name: "index_documents_on_person_id"
+    t.check_constraint "person_id IS NULL OR couple_id IS NULL", name: "documents_single_owner"
   end
 
   create_table "grandparent_links", force: :cascade do |t|
@@ -421,6 +433,8 @@ ActiveRecord::Schema[7.1].define() do
   add_foreign_key "couples", "admin_users", column: "edited_by_id"
   add_foreign_key "couples", "people", column: "man_id", on_delete: :nullify
   add_foreign_key "couples", "people", column: "woman_id", on_delete: :nullify
+  add_foreign_key "documents", "couples", on_delete: :nullify
+  add_foreign_key "documents", "people", on_delete: :nullify
   add_foreign_key "grandparent_links", "people", column: "grandchild_id", on_delete: :cascade
   add_foreign_key "grandparent_links", "people", column: "grandparent_id", on_delete: :cascade
   add_foreign_key "instagram_candidate_people", "instagram_candidate_projects"

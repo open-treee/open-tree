@@ -59,44 +59,8 @@ RSpec.describe MediaItem do
     expect(video.errors.full_messages).to eq ['File must be an MP4, MOV or WebM video']
   end
 
-  describe 'a document' do
-    def document(filename, body = 'Issued in 1952', content_type: 'application/octet-stream')
-      person.media_items.new(kind: 'document', file: { io: StringIO.new(body), filename:, content_type: })
-    end
-
-    def office_file(part)
-      Zip::OutputStream.write_buffer do |zip|
-        ['[Content_Types].xml', part].each { |name| zip.put_next_entry(name) }
-      end.string
-    end
-
-    let(:old_office_file) { "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1".b.ljust(1.kilobyte, "\0") }
-
-    it 'can be a PDF, a photo, a text, a table or a Word file' do
-      items = [
-        document('birth.pdf', "%PDF-1.4\n"),
-        document('passport.jpg', Rails.root.join('spec/fixtures/avatar.jpg').binread),
-        document('letter.txt'), document('children.csv', "name,born\nRose,1952"),
-        document('letter.doc', old_office_file), document('letter.docx', office_file('word/document.xml')),
-        document('children.xls', old_office_file), document('children.xlsx', office_file('xl/workbook.xml'))
-      ]
-
-      expect(items).to all(be_valid)
-    end
-
-    it 'cannot be a web page or a program, whatever its name' do
-      page = document('letter.txt', '<html><script>alert(1)</script></html>')
-      program = document('birth.pdf', "MZ\x90\0".b)
-
-      [page, program].each do |item|
-        expect(item).not_to be_valid
-        expect(item.errors.full_messages).to eq ['File must be a PDF, JPEG, PNG, WebP, TXT, CSV, Excel or Word file']
-      end
-    end
-  end
-
   it 'refuses a file over the size limit' do
-    stub_const('MediaItem::Upload::MAX_FILE_SIZE', 1.kilobyte)
+    stub_const('FileValidation::MAX_FILE_SIZE', 1.kilobyte)
     audio = FactoryBot.build(:audio_item)
 
     expect(audio).not_to be_valid

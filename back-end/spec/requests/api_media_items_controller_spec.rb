@@ -38,20 +38,6 @@ RSpec.describe 'API media items' do
       expect(response.body.b).to eq video_path.binread[10..19]
     end
 
-    it 'shows what file a document is and opens it in the browser' do
-      FactoryBot.create(:document_item, person:)
-
-      get api_person_media_items_path(person.uuid)
-      document = response.parsed_body.sole
-      expect(document).to include('kind' => 'document', 'name' => 'birth certificate', 'file_size' => '9 Bytes',
-                                  'filename' => 'birth certificate.pdf', 'content_type' => 'application/pdf')
-
-      get document['file_url']
-      get response.location
-      expect(response.headers['Content-Disposition']).to start_with 'inline'
-      expect(response.media_type).to eq 'application/pdf'
-    end
-
     it 'explains what is wrong with a new item' do
       [
         [{ kind: 'photo' }, 'Choose the kind'],

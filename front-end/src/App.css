@@ -534,9 +534,11 @@
   min-width: 224px;
 }
 
-.tree-toolbar-menu > button {
+.tree-toolbar-menu > button,
+.tree-toolbar-menu > a {
   border: none;
   background: transparent;
+  color: var(--text);
   text-align: left;
   padding: 8px 10px;
   border-radius: 8px;
@@ -544,7 +546,8 @@
   font-size: 14px;
 }
 
-.tree-toolbar-menu > button:hover {
+.tree-toolbar-menu > button:hover,
+.tree-toolbar-menu > a:hover {
   background: var(--surface-subtle);
 }
 
@@ -1452,6 +1455,11 @@ dialog.import-modal::backdrop {
 .import-modal-primary {
   background: var(--accent-solid);
   color: var(--accent-contrast);
+}
+
+.import-modal-primary:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
 .import-modal-error {

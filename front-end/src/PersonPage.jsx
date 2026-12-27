@@ -233,7 +233,7 @@ function PersonPage({ personId }) {
           <div className="person-page-sections">
             <Family profile={profile} />
             <Duplicates people={profile.duplicates} />
-            {!person.deleted && <PersonMedia personId={personId} />}
+            {!person.deleted && <PersonMedia person={person} />}
           </div>
         </main>
       )}

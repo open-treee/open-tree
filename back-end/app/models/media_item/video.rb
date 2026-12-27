@@ -21,7 +21,7 @@
 #  person_id  (person_id => people.id)
 #
 class MediaItem
-  class Video < Upload
+  class Video < Recording
     CONTENT_TYPES = %w[video/mp4 video/quicktime video/webm].freeze
     FORMATS = 'an MP4, MOV or WebM video'
   end

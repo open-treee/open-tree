@@ -10,7 +10,18 @@ class CoupleDecorator < ApplicationDecorator
     attributes
   end
 
+  def summary
+    { id: model.uuid, name: model.display_name, people: }
+  end
+
   private
+
+  def people
+    [model.man, model.woman].compact.reject(&:deleted?).map do |person|
+      { name: person.display_name, avatar_url: person.decorate.avatar_url,
+        **person.slice(:maiden_name, :birth_date, :end_date, :deceased).symbolize_keys }
+    end
+  end
 
   def person_attributes(role)
     person = model.public_send(role)

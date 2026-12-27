@@ -66,6 +66,10 @@ export const familyLinkFrom = (search) => new URLSearchParams(search).get('famil
 
 export const familyTreePath = (familyId) => `/?family=${familyId}`;
 
+export const documentsPagePath = '/documents';
+
+export const isDocumentsPage = (pathname) => pathname.replace(/\/$/, '') === documentsPagePath;
+
 export const personPageFrom = (pathname) => pathname.match(personPagePattern)?.[1] ?? null;
 
 export const personPagePath = (personId) => `/people/${personId}`;

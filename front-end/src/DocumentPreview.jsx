@@ -4,15 +4,15 @@ import { fileTypeLabel, isPhoto } from './documentFile';
 function DocumentPreview({ item }) {
   if (isPhoto(item)) {
     return (
-      <a className="media-document-photo" href={item.file_url} target="_blank" rel="noreferrer">
+      <a className="document-photo" href={item.file_url} target="_blank" rel="noreferrer">
         <img src={item.file_url} alt={item.name} loading="lazy" />
       </a>
     );
   }
 
   return (
-    <p className="media-document-file">
-      <span className="media-document-type" aria-hidden="true">{fileTypeLabel(item)}</span>
+    <p className="document-file">
+      <span className="document-file-type" aria-hidden="true">{fileTypeLabel(item)}</span>
       <small>{item.filename}<br />{item.file_size}</small>
     </p>
   );
