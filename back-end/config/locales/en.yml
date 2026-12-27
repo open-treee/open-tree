@@ -1,0 +1,87 @@
+# Files in the config/locales directory are used for internationalization and
+# are automatically loaded by Rails. If you want to use locales other than
+# English, add the necessary files in this directory.
+#
+# To use the locales, use `I18n.t`:
+#
+#     I18n.t "hello"
+#
+# In views, this is aliased to just `t`:
+#
+#     <%= t("hello") %>
+#
+# To use a different locale, set it with `I18n.locale`:
+#
+#     I18n.locale = :es
+#
+# This would use the information in config/locales/es.yml.
+#
+# To learn more about the API, please read the Rails Internationalization guide
+# at https://guides.rubyonrails.org/i18n.html.
+#
+# Be aware that YAML interprets the following case-insensitive strings as
+# booleans: `true`, `false`, `on`, `off`, `yes`, `no`. Therefore, these strings
+# must be quoted to be interpreted as strings. For example:
+#
+#     en:
+#       "yes": yup
+#       enabled: "ON"
+
+en:
+  hello: "Hello world"
+  activerecord:
+    errors:
+      models:
+        photo_like:
+          attributes:
+            author_id:
+              taken: "is already in the likes of this photo."
+        photo_tag:
+          attributes:
+            person_id:
+              taken: "is already marked on this photo."
+  admin_users:
+    delete_tree:
+      success: "Family tree deleted successfully"
+  name_tokens:
+    created: "Name token was added."
+    shared: "Name token was added to this person and %{count} more."
+  people:
+    created: "Person was successfully created."
+  relative_suggestions:
+    enqueued: "Looking for possible relatives in the background."
+    reviewed:
+      accept:
+        one: "1 suggestion accepted."
+        other: "%{count} suggestions accepted."
+      reject:
+        one: "1 suggestion rejected."
+        other: "%{count} suggestions rejected."
+  background_jobs:
+    retried: "The job was queued again."
+  pending_people:
+    discover: "Discover from Instagram"
+    approve: "Approve"
+    reject: "Reject"
+    enqueued: "Instagram discovery was queued."
+    enqueue_failed: "Instagram discovery could not be queued."
+    reviewed:
+      approve:
+        one: "%{count} candidate added to the tree."
+        other: "%{count} candidates added to the tree."
+      reject:
+        one: "%{count} candidate rejected."
+        other: "%{count} candidates rejected."
+    skipped:
+      one: "%{count} candidate skipped because it was already handled."
+      other: "%{count} candidates skipped because they were already handled."
+    failed:
+      one: "%{count} candidate kept for review. %{error}"
+      other: "%{count} candidates kept for review. First error for %{error}"
+  merge_couple_requests:
+    applied: "Couple B was merged into couple A."
+    failed: "Nothing was merged: %{error}"
+    paired: "Children were paired; choose their values in Edit choices."
+    unpaired: "Children were unpaired."
+    unpair_refused: "Only children of a draft merge can be unpaired."
+    apply_confirm: "Merge couple B into couple A? Couple B and the B people leave the tree; the B people move to the merged people archive."

@@ -1,0 +1,109 @@
+---
+Album:
+  index_albums_on_person_id_and_facebook_url:
+    UniqueIndexChecker:
+      enabled: false
+Author:
+  first_name:
+    ColumnPresenceChecker:
+      enabled: false
+  index_authors_on_profile_key:
+    UniqueIndexChecker:
+      enabled: false
+  last_name:
+    ColumnPresenceChecker:
+      enabled: false
+Couple:
+  created_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  edited_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+MergeAmbiguousItem:
+  index_merge_ambiguous_items_on_merge_couple_request_id:
+    RedundantIndexChecker:
+      enabled: false
+  merged_person:
+    MissingIndexChecker:
+      enabled: false
+MergedPerson:
+  original_person_id:
+    NullConstraintChecker:
+      enabled: false
+  person_attributes:
+    NullConstraintChecker:
+      enabled: false
+Person:
+  created_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  edited_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  instagram_candidate_people:
+    ForeignKeyCascadeChecker:
+      enabled: false
+  matched_instagram_candidate_people:
+    ForeignKeyCascadeChecker:
+      enabled: false
+Person::Face:
+  index_person_faces_on_person_id:
+    UniqueIndexChecker:
+      enabled: false
+Photo:
+  index_photos_on_album_id_and_facebook_photo_id:
+    UniqueIndexChecker:
+      enabled: false
+  index_photos_on_person_id:
+    RedundantIndexChecker:
+      enabled: false
+  index_photos_on_person_id_and_facebook_photo_id:
+    UniqueIndexChecker:
+      enabled: false
+PhotoComment:
+  index_photo_comments_on_photo_id:
+    RedundantIndexChecker:
+      enabled: false
+  index_photo_comments_on_photo_id_and_facebook_comment_id:
+    UniqueIndexChecker:
+      enabled: false
+PhotoFace:
+  height:
+    NumericalityConstraintChecker:
+      enabled: false
+  pixels:
+    NumericalityConstraintChecker:
+      enabled: false
+  width:
+    NumericalityConstraintChecker:
+      enabled: false
+  x:
+    NumericalityConstraintChecker:
+      enabled: false
+  "y":
+    NumericalityConstraintChecker:
+      enabled: false
+PhotoFaceRejection:
+  index_photo_face_rejections_on_photo_face_id_and_name:
+    UniqueIndexChecker:
+      enabled: false
+  index_photo_face_rejections_on_photo_face_id_and_person_id:
+    UniqueIndexChecker:
+      enabled: false
+PhotoTag:
+  height:
+    NumericalityConstraintChecker:
+      enabled: false
+  index_photo_tags_on_photo_face_id:
+    UniqueIndexChecker:
+      enabled: false
+  width:
+    NumericalityConstraintChecker:
+      enabled: false
+  x:
+    NumericalityConstraintChecker:
+      enabled: false
+  "y":
+    NumericalityConstraintChecker:
+      enabled: false

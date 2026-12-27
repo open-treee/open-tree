@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Open Tree</title>
+    <script>
+      // Resolve the theme before the first paint so the page never flashes the
+      // wrong one. Mirrors resolveTheme() in src/theme.js.
+      (function () {
+        var preference = 'system';
+        try {
+          var stored = window.localStorage.getItem('heritage.theme');
+          if (stored === 'light' || stored === 'dark' || stored === 'system') {
+            preference = stored;
+          }
+        } catch (error) {
+          // Storage can be unavailable; fall back to the system preference.
+        }
+
+        var theme = preference;
+        if (preference === 'system') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+        }
+
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

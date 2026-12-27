@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  back-end:
+    runs-on: ubuntu-24.04
+
+    defaults:
+      run:
+        working-directory: back-end
+
+    env:
+      RAILS_ENV: test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+          working-directory: back-end
+
+      - name: Load the schema
+        run: |
+          cp config/database.yml.example config/database.yml
+          bin/rails db:create db:schema:load
+
+      - name: Run the specs
+        run: bundle exec rspec
+
+  front-end:
+    runs-on: ubuntu-24.04
+
+    defaults:
+      run:
+        working-directory: front-end
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: front-end/package-lock.json
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build

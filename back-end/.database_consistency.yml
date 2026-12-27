@@ -1,0 +1,23 @@
+# Ignore false positive from Rails' ActionText and ActiveStorage
+ActionText::RichText:
+  enabled: false
+ActiveStorage::Attachment:
+  enabled: false
+ActiveStorage::Blob:
+  enabled: false
+ActiveStorage::VariantRecord:
+  enabled: false
+Person:
+  index_people_on_uuid:
+    UniqueIndexChecker:
+      enabled: false
+  uuid:
+    NullConstraintChecker:
+      enabled: false
+Couple:
+  index_couples_on_uuid:
+    UniqueIndexChecker:
+      enabled: false
+  uuid:
+    NullConstraintChecker:
+      enabled: false

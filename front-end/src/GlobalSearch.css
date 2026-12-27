@@ -1,0 +1,174 @@
+.global-search {
+  box-sizing: border-box;
+  width: min(40rem, calc(100vw - 2rem));
+  max-width: none;
+  margin: 12vh auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1.5rem 4rem rgba(var(--shadow-rgb), 0.28);
+}
+
+.global-search::backdrop {
+  background: var(--overlay);
+}
+
+.global-search-body {
+  display: flex;
+  flex-direction: column;
+  max-height: min(36rem, 76vh);
+}
+
+.global-search-field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  color: var(--text-muted);
+}
+
+.global-search-field .icon {
+  flex: none;
+}
+
+.global-search-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.125rem;
+}
+
+.global-search-field input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.global-search-close,
+.global-search-footer kbd {
+  padding: 0.125rem 0.375rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--surface-inset);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+.global-search .tab-list {
+  padding: 0 1rem;
+}
+
+.global-search-panel {
+  min-height: 8rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.global-search-message {
+  margin: 0;
+  padding: 3rem 1rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.global-search-message:empty {
+  display: none;
+}
+
+.global-search-results {
+  padding: 0.5rem;
+}
+
+.global-search-results[data-stale='true'] {
+  opacity: 0.6;
+}
+
+.global-search-results a {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  scroll-margin: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.5rem;
+  color: var(--text);
+  font-weight: 400;
+}
+
+.global-search-results a[aria-selected='true'] {
+  background: var(--accent-soft);
+}
+
+.global-search-avatars {
+  display: flex;
+  flex: none;
+}
+
+.global-search-results[data-tab='families'] .global-search-avatars {
+  width: 4.25rem;
+}
+
+.global-search-avatars .person-avatar + .person-avatar {
+  margin-left: -0.25rem;
+}
+
+.global-search-text {
+  display: grid;
+  min-width: 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.global-search-name {
+  overflow-wrap: anywhere;
+}
+
+.global-search-name strong {
+  font-weight: 600;
+}
+
+.global-search-name span {
+  margin-left: 0.375rem;
+  color: var(--text-secondary);
+}
+
+.global-search-name small {
+  margin-left: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.global-search-details {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.global-search-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0.625rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface-panel);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.global-search-footer kbd {
+  margin-right: 0.125rem;
+}
+
+.global-search-footer span:nth-child(3) {
+  margin-left: auto;
+}

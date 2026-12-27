@@ -1,0 +1,58 @@
+# frozen_string_literal: true
+
+source 'https://rubygems.org'
+
+ruby '3.3.5'
+
+gem 'bootsnap', require: false
+gem 'ferrum', require: false
+gem 'json', '< 3'
+gem 'puma', '>= 5.0'
+gem 'rack-cors'
+gem 'rails'
+gem 'sqlite3', '~> 1.4'
+
+group :development, :test do
+  gem 'annotaterb'
+  gem 'database_consistency', require: false
+  gem 'debug', platforms: %i[mri windows]
+  gem 'rspec-rails', '~> 6.1'
+  gem 'rubocop', require: false
+  gem 'rubocop-capybara', require: false
+  gem 'rubocop-factory_bot', require: false
+  gem 'rubocop-minitest', require: false
+  gem 'rubocop-performance', require: false
+  gem 'rubocop-rails', require: false
+  gem 'rubocop-rake', require: false
+  gem 'rubocop-rspec', require: false
+  gem 'rubocop-rspec_rails', require: false
+  gem 'rubocop-thread_safety', require: false
+end
+
+group :test do
+  gem 'capybara'
+  gem 'capybara_active_admin', require: false
+  gem 'capybara-screenshot'
+  gem 'cuprite'
+  gem 'factory_bot_rails', require: false
+  gem 'rspec-benchmark'
+  gem 'selenium-webdriver'
+  gem 'simplecov', '~> 0.22.0', require: false
+end
+
+gem 'activeadmin', '~> 3.5'
+gem 'activeadmin-searchable_select'
+gem 'active_admin_theme'
+gem 'active_admin_filter_extensions'
+gem 'active_admin_sidebar'
+gem 'devise'
+gem 'sass-rails'
+
+gem 'conflict_free_schema'
+gem 'draper'
+
+gem "activeadmin_addons", "~> 1.10"
+
+gem "logger", "~> 1.7"
+
+gem "fiddle", "~> 1.1"

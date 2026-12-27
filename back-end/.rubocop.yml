@@ -1,0 +1,65 @@
+inherit_from: .rubocop_todo.yml
+
+plugins:
+  - rubocop-thread_safety
+  - rubocop-performance
+  - rubocop-rails
+  - rubocop-rspec
+  - rubocop-factory_bot
+  - rubocop-capybara
+  - rubocop-rake
+  - rubocop-rspec_rails
+  - rubocop-thread_safety
+  - rubocop-minitest
+
+AllCops:
+  TargetRubyVersion: 3.2
+  NewCops: enable
+  Exclude:
+    - "bin/**/*"
+    - "db/schema.rb"
+    - "db/migrate/**/*"
+    - "vendor/**/*"
+    - "tmp/**/*"
+
+Style/Documentation:
+  Enabled: false
+
+RSpec/DescribeClass:
+  Enabled: false
+
+RSpec/NamedSubject:
+  Enabled: true
+  EnforcedStyle: named_only
+
+Rails/SkipsModelValidations:
+  Exclude:
+    - 'spec/performance/admin_couples_new_performance_spec.rb'
+    - 'app/models/merge_couple_request/merger.rb'
+
+Metrics/BlockLength:
+  AllowedMethods:
+    - register
+    - register_page
+    - content
+    - configure
+    - namespace
+    - task
+    - show
+    - tabs
+    - tab
+
+RSpec/MultipleExpectations:
+  Enabled: false
+
+RSpec/ExampleLength:
+  CountAsOne:
+    - method_call
+    - block
+
+FactoryBot/SyntaxMethods:
+  Enabled: false
+
+# AGENTS.md style guide: `InvalidRelationship = Class.new(StandardError)`.
+Style/EmptyClassDefinition:
+  EnforcedStyle: class_new

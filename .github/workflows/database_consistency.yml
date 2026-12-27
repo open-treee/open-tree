@@ -1,0 +1,46 @@
+name: Database Consistency
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'back-end/**'
+      - '.github/workflows/database_consistency.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  database_consistency:
+    runs-on: ubuntu-24.04
+
+    defaults:
+      run:
+        working-directory: back-end
+
+    env:
+      RAILS_ENV: test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+          working-directory: back-end
+
+      - name: Load the schema
+        run: |
+          cp config/database.yml.example config/database.yml
+          bin/rails db:create db:schema:load
+
+      - name: Check model annotations are up to date
+        run: |
+          git ls-files -z 'app/models/*.rb' ':!app/models/concerns/**' \
+            ':!app/models/pending_person.rb' ':!app/models/photo.rb' \
+            ':!app/models/author.rb' ':!app/models/photo_comment.rb' ':!app/models/possible_ancestor.rb' |
+            xargs -0 bundle exec annotaterb models --frozen
+
+      - name: Check database consistency
+        run: bundle exec database_consistency -c .database_consistency.todo.yml

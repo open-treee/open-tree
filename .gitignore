@@ -1,0 +1,7 @@
+.DS_Store
+.env
+.idea/
+.ruby-lsp/
+.playwright-cli/
+**/.claude/*
+!/.claude/CLAUDE.md

@@ -1,0 +1,5 @@
+#!/bin/bash
+cd "$(dirname "$0")/../back-end/storage" || exit 1
+[ -e .git ] || { echo "back-end/storage is not a git repository, so there is nothing to compare with."; exit 1; }
+sqlite3 development.sqlite3 'PRAGMA wal_checkpoint(TRUNCATE);'
+git --no-pager diff development.sqlite3
