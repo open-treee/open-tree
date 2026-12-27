@@ -21,15 +21,15 @@
 #  person_id  (person_id => people.id)
 #
 class MediaItem
-  class Recording < MediaItem
+  class Upload < MediaItem
     MAX_FILE_SIZE = 100.megabytes
 
     validates :file, presence: true
-    validate :file_is_playable, :file_is_not_too_large, if: -> { file.attached? }
+    validate :file_is_supported, :file_is_not_too_large, if: -> { file.attached? }
 
     private
 
-    def file_is_playable
+    def file_is_supported
       return if self.class::CONTENT_TYPES.include?(file.content_type)
 
       errors.add(:file, "must be #{self.class::FORMATS}")

@@ -21,7 +21,7 @@
 #  person_id  (person_id => people.id)
 #
 class MediaItem < ApplicationRecord
-  KINDS = %w[video audio text].freeze
+  KINDS = %w[video audio text document].freeze
   TITLE_MAX_LENGTH = 255
   BODY_MAX_LENGTH = 100_000
   NAME_FROM_BODY_LENGTH = 60

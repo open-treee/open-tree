@@ -24,6 +24,15 @@ export const mediaKinds = [
     bodyLabel: 'Description',
     empty: 'No recordings yet.',
   },
+  {
+    kind: 'document',
+    label: 'Documents',
+    noun: 'document',
+    accept: 'application/pdf,image/jpeg,image/png,image/webp,.txt,.csv,.xls,.xlsx,.doc,.docx',
+    formats: 'PDF, JPEG, PNG, WebP, TXT, CSV, Excel or Word, up to 100 MB.',
+    bodyLabel: 'Description',
+    empty: 'No documents yet. Keep certificates, letters, scans or tables here.',
+  },
 ];
 
 export const withSavedItem = (items, saved) => (

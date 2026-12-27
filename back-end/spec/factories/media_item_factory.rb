@@ -30,6 +30,11 @@ FactoryBot.define do
       file { Rack::Test::UploadedFile.new(Rails.root.join('spec/fixtures/voice.mp3'), 'audio/mpeg') }
     end
 
+    factory :document_item, class: 'MediaItem::Document' do
+      body { nil }
+      file { { io: StringIO.new("%PDF-1.4\n"), filename: 'birth certificate.pdf', content_type: 'application/pdf' } }
+    end
+
     factory :video_item, class: 'MediaItem::Video' do
       body { nil }
       file { Rack::Test::UploadedFile.new(Rails.root.join('spec/fixtures/clip.mp4'), 'video/mp4') }

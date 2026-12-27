@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
 import axios from './axiosConfig';
+import DocumentPreview from './DocumentPreview';
+import { opensInBrowser } from './documentFile';
 import { useRequest } from './useRequest';
 
 const previewLength = 600;
@@ -16,7 +18,8 @@ function MediaItemCard({ item, path, onEdit, onDeleted }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const { isSaving, error, send } = useRequest();
   const Player = players[item.kind];
-  const heading = Player ? item.name : item.title;
+  const isDocument = item.kind === 'document';
+  const heading = item.file_url ? item.name : item.title;
   const hasMore = Boolean(item.body) && isLong(item.body);
 
   const remove = () => {
@@ -35,6 +38,7 @@ function MediaItemCard({ item, path, onEdit, onDeleted }) {
       {Player && !canPlay && (
         <p className="media-card-unplayable" role="alert">This browser cannot play the file. Download it to open in another app.</p>
       )}
+      {isDocument && <DocumentPreview item={item} />}
       <div className="media-card-text">
         {heading && <h3>{heading}</h3>}
         {item.body && <p className="media-card-body" data-clamped={hasMore && !isExpanded}>{item.body}</p>}
@@ -47,6 +51,9 @@ function MediaItemCard({ item, path, onEdit, onDeleted }) {
       <div className="media-card-actions">
         <small>Added {new Date(item.created_at).toLocaleDateString(undefined, dateFormat)}</small>
         <button type="button" className="photo-panel-link" disabled={isSaving} onClick={() => onEdit(item)}>Edit</button>
+        {isDocument && opensInBrowser(item) && (
+          <a className="photo-panel-link" href={item.file_url} target="_blank" rel="noreferrer">Open</a>
+        )}
         {item.download_url && <a className="photo-panel-link" href={item.download_url}>Download</a>}
         <button type="button" className="photo-panel-link" disabled={isSaving} onClick={remove}>Delete</button>
       </div>
@@ -64,6 +71,9 @@ MediaItemCard.propTypes = {
     body: PropTypes.string,
     file_url: PropTypes.string,
     download_url: PropTypes.string,
+    filename: PropTypes.string,
+    content_type: PropTypes.string,
+    file_size: PropTypes.string,
     created_at: PropTypes.string.isRequired,
   }).isRequired,
   path: PropTypes.string.isRequired,

@@ -14,7 +14,8 @@
   display: none;
 }
 
-.media-list[data-kind='video'] {
+.media-list[data-kind='video'],
+.media-list[data-kind='document'] {
   grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
 }
 
@@ -37,6 +38,50 @@
   aspect-ratio: 16 / 9;
   border-radius: 0.5rem;
   background: var(--viewer-bg);
+}
+
+.media-document-photo {
+  display: block;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--surface-subtle);
+}
+
+.media-document-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+
+.media-document-file {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--surface-subtle);
+}
+
+.media-document-type {
+  flex: none;
+  min-width: 3rem;
+  padding: 0.75rem 0.375rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--surface);
+  color: var(--text-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.media-document-file small {
+  min-width: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
 }
 
 .media-card audio {
