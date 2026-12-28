@@ -7,12 +7,16 @@ module Api
 
       def show
         file = Document.find_by!(uuid: params[:document_id]).file
-        send_data file.download, filename: file.filename.to_s, type: type_of(file), disposition: :inline
+        send_file file.blob.service.path_for(file.key), filename: file.filename.to_s, **delivery(file)
       end
 
       private
 
-      def type_of(file) = file.blob.text? ? PLAIN_TEXT : file.content_type
+      def delivery(file)
+        return { type: file.content_type, disposition: :attachment } if params[:disposition] == 'attachment'
+
+        { type: file.blob.text? ? PLAIN_TEXT : file.content_type, disposition: :inline }
+      end
     end
   end
 end

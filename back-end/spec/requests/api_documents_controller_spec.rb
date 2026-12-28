@@ -4,7 +4,6 @@ require 'rails_helper'
 
 RSpec.describe 'API documents' do
   include Devise::Test::IntegrationHelpers
-  include ActiveSupport::Testing::TimeHelpers
 
   let(:arthur) { FactoryBot.create(:person, first_name: 'Arthur', last_name: 'Maple', gender: 'male') }
   let(:rose) { FactoryBot.create(:person, first_name: 'Rose', last_name: 'Maple', gender: 'female') }
@@ -79,7 +78,7 @@ RSpec.describe 'API documents' do
       expect(Document.count).to eq 0
     end
 
-    it 'opens a PDF in the browser by a link that expires' do
+    it 'opens and downloads the file' do
       FactoryBot.create(:document)
 
       get api_documents_path
@@ -87,14 +86,14 @@ RSpec.describe 'API documents' do
       expect(document).to include('name' => 'birth certificate', 'filename' => 'birth certificate.pdf',
                                   'content_type' => 'application/pdf', 'file_size' => '9 Bytes')
 
-      get document['file_url']
-      get response.location
-      expect(response.headers['Content-Disposition']).to start_with 'inline'
-      expect(response.media_type).to eq 'application/pdf'
+      { 'file_url' => 'inline', 'download_url' => 'attachment' }.each do |url, disposition|
+        get document[url]
 
-      travel DocumentDecorator::LINK_LIFETIME + 1.minute
-      get document['file_url']
-      expect(response).to have_http_status :not_found
+        expect(response.body).to eq "%PDF-1.4\n"
+        expect(response.media_type).to eq 'application/pdf'
+        expect(response.headers['Content-Disposition'])
+          .to start_with "#{disposition}; filename=\"birth certificate.pdf\""
+      end
     end
 
     it 'shows one document with its group and whose it is' do
@@ -114,17 +113,15 @@ RSpec.describe 'API documents' do
       expect(response).to have_http_status :not_found
     end
 
-    it 'sends the file itself for the page of the document' do
-      get api_document_file_path(FactoryBot.create(:document).uuid)
-
-      expect(response.body).to eq "%PDF-1.4\n"
-      expect(response.media_type).to eq 'application/pdf'
-      expect(response.headers['Content-Disposition']).to start_with 'inline'
-
+    it 'shows a table as text and downloads it as it is' do
       table = { io: StringIO.new("name,born\nРоза,1952"), filename: 'children.csv', content_type: 'text/csv' }
-      get api_document_file_path(FactoryBot.create(:document, file: table).uuid)
+      document = FactoryBot.create(:document, file: table)
 
+      get api_document_file_path(document.uuid)
       expect(response.headers['Content-Type']).to eq 'text/plain; charset=utf-8'
+
+      get api_document_file_path(document.uuid, disposition: :attachment)
+      expect(response.media_type).to eq 'text/csv'
     end
 
     it 'deletes a document' do

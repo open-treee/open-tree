@@ -16,6 +16,7 @@ function MediaCard({ item, heading, text, path, links, onEdit, onDeleted, childr
 
   const remove = () => {
     if (!window.confirm(`Delete “${item.name}” permanently? This cannot be undone.`)) return;
+
     send(async () => {
       await axios.delete(`${path}/${item.id}`);
       await onDeleted(item.id);

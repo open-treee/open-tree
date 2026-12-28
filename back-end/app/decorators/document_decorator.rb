@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class DocumentDecorator < OwnedDecorator
-  LINK_LIFETIME = 1.day
-
   def attributes
     {
       **model.slice(:title, :description, :folder, :created_at).symbolize_keys,
@@ -26,7 +24,5 @@ class DocumentDecorator < OwnedDecorator
       content_type: file.content_type, file_size: h.number_to_human_size(file.byte_size) }
   end
 
-  def file_path(**)
-    h.rails_blob_path(model.file, only_path: true, expires_in: LINK_LIFETIME, **)
-  end
+  def file_path(**) = h.api_document_file_path(model.uuid, **)
 end
