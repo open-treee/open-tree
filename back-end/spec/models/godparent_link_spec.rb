@@ -42,6 +42,22 @@ RSpec.describe GodparentLink do
     expect(link.as_api).to eq(id: nil, name: 'Aunt Olga', deleted: false)
   end
 
+  it 'refuses the same free-text godparent name twice' do
+    described_class.create!(person: child, name: 'Aunt Olga')
+    duplicate = described_class.new(person: child, name: 'Aunt Olga')
+
+    expect(duplicate).not_to be_valid
+    expect(duplicate.errors[:name]).to include('has already been taken')
+  end
+
+  it 'refuses the same linked godparent twice' do
+    described_class.create!(person: child, godparent:, name: godparent.display_name)
+    duplicate = described_class.new(person: child, godparent:, name: godparent.display_name)
+
+    expect(duplicate).not_to be_valid
+    expect(duplicate.errors[:godparent_id]).to include('has already been taken')
+  end
+
   it 'refuses a person as their own godparent' do
     link = described_class.new(person: child, godparent: child, name: child.display_name)
 

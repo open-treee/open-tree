@@ -32,9 +32,15 @@ class GodparentLink < ApplicationRecord
 
   normalizes :name, with: ->(name) { name.to_s.squish.presence }
 
-  validates :godparent_id, uniqueness: { scope: :person_id }, allow_nil: true
+  validates :godparent_id, uniqueness: {
+    scope: :person_id,
+    conditions: -> { where.not(godparent_id: nil) }
+  }, allow_nil: true
   validates :name, presence: true, unless: :godparent
-  validates :name, uniqueness: { scope: :person_id }, if: -> { godparent_id.nil? && name.present? }
+  validates :name, uniqueness: {
+    scope: :person_id,
+    conditions: -> { where(godparent_id: nil) }
+  }, if: -> { godparent_id.nil? && name.present? }
   validate :people_are_distinct
 
   def display_name
