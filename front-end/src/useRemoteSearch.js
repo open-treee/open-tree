@@ -11,6 +11,10 @@ export const searchFamilies = async (query) => (
   (await axios.get('/api/couples', { params: { q: query } })).data
 );
 
+export const searchDocuments = async (query) => (
+  (await axios.get('/api/document_search', { params: { q: query } })).data
+);
+
 export const useRemoteSearch = (query, search) => {
   const [found, setFound] = useState({ query: '', results: [] });
   const trimmed = query.trim();

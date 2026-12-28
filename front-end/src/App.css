@@ -534,9 +534,11 @@
   min-width: 224px;
 }
 
-.tree-toolbar-menu > button {
+.tree-toolbar-menu > button,
+.tree-toolbar-menu > a {
   border: none;
   background: transparent;
+  color: var(--text);
   text-align: left;
   padding: 8px 10px;
   border-radius: 8px;
@@ -544,7 +546,8 @@
   font-size: 14px;
 }
 
-.tree-toolbar-menu > button:hover {
+.tree-toolbar-menu > button:hover,
+.tree-toolbar-menu > a:hover {
   background: var(--surface-subtle);
 }
 
@@ -1379,7 +1382,7 @@ dialog.import-modal::backdrop {
   color: var(--text);
 }
 
-.photo-picker {
+.file-picker {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1390,42 +1393,42 @@ dialog.import-modal::backdrop {
   text-align: center;
 }
 
-.photo-picker p,
-.photo-picker-status p {
+.file-picker p,
+.file-picker-status p {
   margin: 0;
   font-size: 0.875rem;
 }
 
-.photo-picker small {
+.file-picker small {
   color: var(--text-secondary);
 }
 
-.photo-picker-actions {
+.file-picker-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
 }
 
-.photo-picker-status {
+.file-picker-status {
   display: grid;
   gap: 0.375rem;
 }
 
-.photo-picker-status:empty {
+.file-picker-status:empty {
   display: none;
 }
 
-.photo-picker-status .photo-panel-link {
+.file-picker-status .photo-panel-link {
   margin-left: 0.5rem;
 }
 
-.photo-picker-status progress {
+.file-picker-status progress {
   width: 100%;
   accent-color: var(--accent-solid);
 }
 
-.photo-picker-failures {
+.file-picker-failures {
   padding-left: 1.125rem;
   overflow-wrap: anywhere;
 }
@@ -1452,6 +1455,11 @@ dialog.import-modal::backdrop {
 .import-modal-primary {
   background: var(--accent-solid);
   color: var(--accent-contrast);
+}
+
+.import-modal-primary:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
 .import-modal-error {

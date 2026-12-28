@@ -38,6 +38,8 @@ class Couple < ApplicationRecord
     belongs_to :man, inverse_of: :couples_as_man
     belongs_to :woman, inverse_of: :couples_as_woman
   end
+  has_many :documents, dependent: :nullify, inverse_of: :couple
+  has_many :document_groups, dependent: :nullify, inverse_of: :couple
 
   include AdminAuthorship
   include Trackable
@@ -63,14 +65,15 @@ class Couple < ApplicationRecord
     return couple if couple
 
     singles = childless_singles(father_id, mother_id)
-    singles.drop(1).each(&:destroy!)
+    singles.drop(1).each { |single| singles.first.absorb!(single) }
     singles.first&.tap { |single| single.update!(man_id: father_id, woman_id: mother_id) } ||
       create!(man_id: father_id, woman_id: mother_id)
   end
 
   def self.pair!(person, partner, attributes)
-    childless_single(partner)&.destroy!
-    childless_single(person)&.tap { |couple| couple.update!(attributes) } || create!(attributes)
+    couple = childless_single(person)&.tap { |single| single.update!(attributes) } || create!(attributes)
+    childless_single(partner)&.then { |single| couple.absorb!(single) }
+    couple
   end
 
   def self.childless_single(person)
@@ -86,6 +89,11 @@ class Couple < ApplicationRecord
                                            .select { |single| single.children.none? }
   end
   private_class_method :childless_singles
+
+  def absorb!(couple)
+    [couple.documents, couple.document_groups].each { |records| records.update_all(couple_id: id) }
+    couple.destroy!
+  end
 
   # Everyone whose known parents are exactly this couple's people, so a couple with one person
   # holds the children with one known parent.

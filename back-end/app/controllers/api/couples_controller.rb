@@ -12,9 +12,7 @@ module Api
       people = { avatar_attachment: :blob }
       families = Couple.includes(man: people, woman: people)
       families = params.key?(:q) ? search(families, params[:q]) : families.order(:id)
-      render json: families.map { |couple|
-        { id: couple.uuid, name: couple.display_name, people: family_people(couple) }
-      }
+      render json: families.map { |couple| couple.decorate.summary }
     end
 
     def show
@@ -49,13 +47,6 @@ module Api
 
     def search(families, query)
       families.name_search(query.to_s, prefix: true).order(:id).limit(SEARCH_LIMIT)
-    end
-
-    def family_people(couple)
-      [couple.man, couple.woman].compact.reject(&:deleted?).map do |person|
-        { name: person.display_name, avatar_url: person.decorate.avatar_url,
-          **person.slice(:maiden_name, :birth_date, :end_date, :deceased).symbolize_keys }
-      end
     end
 
     def link_relationship(people)

@@ -48,7 +48,7 @@ class MergeCoupleRequest
     def merge_couples!
       values = couple_values
       request.update!(merged_couple: request.couple_b.attributes)
-      request.couple_b.destroy!
+      request.couple_a.absorb!(request.couple_b)
       yield
       request.couple_a.update!(values)
     end
@@ -70,8 +70,9 @@ class MergeCoupleRequest
         repoint_albums!(from, to)
         repoint_photo_tags!(from, to)
         repoint_face_rejections!(from, to)
-        MediaItem.where(person_id: from).update_all(person_id: to)
-        Author.where(person_id: from).update_all(person_id: to)
+        [MediaItem, Document, DocumentGroup, Author].each do |model|
+          model.where(person_id: from).update_all(person_id: to)
+        end
         Couple.where(man_id: from).update_all(man_id: to)
         Couple.where(woman_id: from).update_all(woman_id: to)
       end

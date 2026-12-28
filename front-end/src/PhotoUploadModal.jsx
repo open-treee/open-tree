@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import PhotoPicker from './PhotoPicker';
+import FilePicker from './FilePicker';
 import { postPhotoForm } from './photoRequests';
 import { usePhotoUpload } from './usePhotoUpload';
 
@@ -15,7 +15,7 @@ function PhotoUploadModal({ onClose, onUploaded, path }) {
   const isBusy = isImporting || upload.isUploading;
   const hasFacebookUrl = Boolean(facebookUrl.trim());
   const hasAdded = isImported || upload.result.added + upload.result.repeated > 0;
-  const idleLabel = hasFacebookUrl && !upload.photos.length ? 'Import photo' : 'Upload';
+  const idleLabel = hasFacebookUrl && !upload.accepted.length ? 'Import photo' : 'Upload';
   const submitLabel = isBusy ? 'Uploading…' : idleLabel;
 
   useEffect(() => {
@@ -50,7 +50,7 @@ function PhotoUploadModal({ onClose, onUploaded, path }) {
   const save = async (event) => {
     event.preventDefault();
     if (hasFacebookUrl) await importFromFacebook(facebookUrl.trim());
-    if (!upload.photos.length) return;
+    if (!upload.accepted.length) return;
 
     await upload.upload(path);
     onUploaded();
@@ -86,7 +86,7 @@ function PhotoUploadModal({ onClose, onUploaded, path }) {
         </button>
       </div>
       <form className="import-modal-form" onSubmit={save} aria-busy={isBusy}>
-        <PhotoPicker upload={upload} />
+        <FilePicker upload={upload} />
         <label>
           Or paste a Facebook photo link
           <input
@@ -107,7 +107,7 @@ function PhotoUploadModal({ onClose, onUploaded, path }) {
           <button type="button" className="import-modal-secondary" disabled={isBusy} onClick={close}>
             {hasAdded ? 'Done' : 'Cancel'}
           </button>
-          <button type="submit" className="import-modal-primary" disabled={isBusy || !(upload.photos.length || hasFacebookUrl)}>
+          <button type="submit" className="import-modal-primary" disabled={isBusy || !(upload.accepted.length || hasFacebookUrl)}>
             {submitLabel}
           </button>
         </div>

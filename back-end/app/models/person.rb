@@ -68,6 +68,8 @@ class Person < ApplicationRecord
   has_many :photos, dependent: :nullify
   has_many :albums, dependent: :nullify, inverse_of: :person
   has_many :media_items, dependent: :destroy, inverse_of: :person
+  has_many :documents, dependent: :nullify, inverse_of: :person
+  has_many :document_groups, dependent: :nullify, inverse_of: :person
   has_many :authors, dependent: :nullify, inverse_of: :person
   has_many :photo_tags, dependent: :delete_all, inverse_of: :person
   has_many :tagged_photos, through: :photo_tags, source: :photo

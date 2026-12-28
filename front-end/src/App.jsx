@@ -3,6 +3,7 @@ import './App.css'
 import Tree from 'react-d3-tree';
 import PropTypes from 'prop-types';
 import axiosConfig from './axiosConfig';
+import FamilyDocumentsModal from './FamilyDocumentsModal';
 import FamilyTreeSelect from './FamilyTreeSelect';
 import { searchFamilies, useRemoteSearch } from './useRemoteSearch';
 import Icon from './Icon';
@@ -32,7 +33,9 @@ import { reportTreeView } from './candleMotion';
 import { useThemePreference } from './useThemePreference';
 import { useDismissOnOutsideClick } from './useDismissOnOutsideClick';
 import { useSidebarResize } from './useSidebarResize';
+import { familyOfNode } from './documentOwners';
 import {
+  documentsPagePath,
   familyLinkFrom,
   personLinkFrom,
   personPagePath,
@@ -180,6 +183,7 @@ function App({ onSignOut }) {
   const [pendingLink, setPendingLink] = useState(null);
   const [isPhotoSearchOpen, setIsPhotoSearchOpen] = useState(false);
   const [isPhotoUploadOpen, setIsPhotoUploadOpen] = useState(false);
+  const [documentsFamily, setDocumentsFamily] = useState(null);
   const [isPendingInstagramReviewOpen, setIsPendingInstagramReviewOpen] = useState(false);
   const [isFaceComparisonOpen, setIsFaceComparisonOpen] = useState(false);
   const [isActivityFeedOpen, setIsActivityFeedOpen] = useState(false);
@@ -1793,6 +1797,7 @@ function App({ onSignOut }) {
           <button type="button" className="family-picker-import" onClick={openPhotoUpload}>
             Photos without a person
           </button>
+          <a className="family-picker-import" href={documentsPagePath}>Documents</a>
           <button type="button" className="family-picker-import" onClick={openPhotoSearch}>
             Find person by Instagram link
           </button>
@@ -1889,6 +1894,16 @@ function App({ onSignOut }) {
                 >
                   Search descendants
                 </button>
+                {!selectedPerson.deleted && (
+                  <button
+                    type="button"
+                    className="selected-person-search"
+                    aria-haspopup="dialog"
+                    onClick={() => setDocumentsFamily(familyOfNode(selectedNodeData))}
+                  >
+                    Family documents
+                  </button>
+                )}
               </div>
             )}
             {!selectedPerson.deleted && (
@@ -2647,6 +2662,7 @@ function App({ onSignOut }) {
         />
       )}
       {isFaceComparisonOpen && <FaceComparisonModal onClose={closeFaceComparison} />}
+      {documentsFamily && <FamilyDocumentsModal family={documentsFamily} onClose={() => setDocumentsFamily(null)} />}
       {pendingInstagramReview}
       {photoUpload}
       {activityFeed}
@@ -2717,6 +2733,7 @@ function App({ onSignOut }) {
               <button type="button" onClick={openPhotoUpload}>
                 Photos without a person
               </button>
+              <a href={documentsPagePath}>Documents</a>
               <button type="button" onClick={openPhotoSearch}>
                 Find person by Instagram link
               </button>

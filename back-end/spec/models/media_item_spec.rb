@@ -60,7 +60,7 @@ RSpec.describe MediaItem do
   end
 
   it 'refuses a file over the size limit' do
-    stub_const('MediaItem::Recording::MAX_FILE_SIZE', 1.kilobyte)
+    stub_const('FileValidation::MAX_FILE_SIZE', 1.kilobyte)
     audio = FactoryBot.build(:audio_item)
 
     expect(audio).not_to be_valid

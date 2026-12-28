@@ -21,3 +21,10 @@ Couple:
   uuid:
     NullConstraintChecker:
       enabled: false
+Document:
+  index_documents_on_uuid:
+    UniqueIndexChecker:
+      enabled: false
+  uuid:
+    NullConstraintChecker:
+      enabled: false

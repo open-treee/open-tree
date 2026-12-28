@@ -10,7 +10,7 @@ module Sqlite3UnicodeLower
     super
 
     @raw_connection.create_function('unicode_lower', UNICODE_LOWER_ARITY) do |func, value|
-      func.result = value&.downcase
+      func.result = value.dup.force_encoding(Encoding::UTF_8).downcase if value
     end
   end
 end

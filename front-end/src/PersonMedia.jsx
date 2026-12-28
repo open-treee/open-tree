@@ -1,22 +1,28 @@
 import { useEffect, useId, useState } from 'react';
 import PropTypes from 'prop-types';
 import axios from './axiosConfig';
+import { countDocuments } from './documentLibrary';
+import { ownerFields, personKind, personOwner } from './documentOwners';
+import Documents from './Documents';
 import MediaItems from './MediaItems';
 import PersonPhotos from './PersonPhotos';
 import TabList from './TabList';
 import { mediaKinds, withSavedItem } from './mediaKinds';
 import { panelElementId, tabElementId } from './tabs';
+import { useDocuments } from './useDocuments';
 import './PersonMedia.css';
 
 const photoTab = 'photo';
+const documentsTab = 'documents';
 
-function PersonMedia({ personId }) {
+function PersonMedia({ person }) {
   const id = useId();
   const [selected, setSelected] = useState(photoTab);
   const [photoCount, setPhotoCount] = useState();
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
-  const personPath = `/api/people/${personId}`;
+  const { library, error: documentsError, reload } = useDocuments(ownerFields[personKind], person.id);
+  const personPath = `/api/people/${person.id}`;
   const path = `${personPath}/media_items`;
 
   useEffect(() => {
@@ -33,6 +39,7 @@ function PersonMedia({ personId }) {
   const tabs = [
     { id: photoTab, label: 'Photo', count: photoCount },
     ...mediaKinds.map(({ kind, label }) => ({ id: kind, label, count: itemsOf(kind)?.length })),
+    { id: documentsTab, label: 'Documents', count: library ? countDocuments(library) : undefined },
   ];
   const panelProps = (tabId) => ({
     id: panelElementId(id, tabId),
@@ -63,12 +70,21 @@ function PersonMedia({ personId }) {
           )}
         </div>
       ))}
+      <div {...panelProps(documentsTab)}>
+        <Documents
+          library={library}
+          error={documentsError}
+          owner={personOwner(person)}
+          emptyText="No documents yet. Keep certificates, letters, scans or tables here."
+          onChanged={reload}
+        />
+      </div>
     </section>
   );
 }
 
 PersonMedia.propTypes = {
-  personId: PropTypes.string.isRequired,
+  person: PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired }).isRequired,
 };
 
 export default PersonMedia;

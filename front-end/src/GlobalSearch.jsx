@@ -1,25 +1,24 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { personName } from './avatarInitials';
-import { familyTreePath } from './familyTreeSelection';
+import { documentGroupPath, documentPagePath, familyTreePath } from './familyTreeSelection';
+import GlobalSearchResult from './GlobalSearchResult';
 import Icon from './Icon';
-import { PersonAvatars } from './PersonAvatar';
-import { lifeYears } from './relativeActions';
+import { limitNote, overviewId, resultCount, searchSections, shownKinds } from './searchSections';
 import TabList from './TabList';
 import { panelElementId, tabElementId } from './tabs';
-import { searchFamilies, searchPeople, useRemoteSearch } from './useRemoteSearch';
+import { searchDocuments, searchFamilies, searchPeople, useRemoteSearch } from './useRemoteSearch';
 import './GlobalSearch.css';
 
 const shortcutCode = 'KeyP';
 const openModalSelector = 'dialog[open], [aria-modal="true"]';
-const avatarSize = 36;
 const firstIndex = 0;
 const steps = { ArrowDown: 1, ArrowUp: -1 };
 
-const tabs = [
-  { id: 'families', label: 'Families', limit: 50, empty: 'No families match this name.' },
-  { id: 'people', label: 'People', limit: 10, empty: 'No people match this name.' },
-];
+const overview = { id: overviewId, label: 'All', empty: 'No families, people or documents match.' };
+const familyKind = { id: 'families', label: 'Families', limit: 50, empty: 'No families match this name.' };
+const personKind = { id: 'people', label: 'People', limit: 10, empty: 'No people match this name.' };
+const documentKind = { id: 'documents', label: 'Documents', limit: 50, empty: 'No documents have these words in the title or description.' };
 
 const namesOf = (people) => people.filter(Boolean).map(({ name }) => name).join(', ');
 
@@ -38,26 +37,44 @@ const personItem = (person, personPath) => ({
   details: personDetails(person),
 });
 
+const documentItem = (document) => ({
+  id: document.id,
+  href: document.kind === 'group' ? documentGroupPath(document.id) : documentPagePath(document.id),
+  document,
+  details: [
+    document.kind === 'group' && 'Group of documents',
+    document.group && `In “${document.group.title}”`,
+    document.owner?.name,
+    document.description,
+  ].filter(Boolean).join(' · '),
+});
+
 function SearchDialog({ personPath, onOpenFamily, onOpenPerson, onClose }) {
   const dialogRef = useRef(null);
   const inputRef = useRef(null);
   const activeLinkRef = useRef(null);
   const id = useId();
   const [query, setQuery] = useState('');
-  const [tabId, setTabId] = useState(tabs[firstIndex].id);
+  const [tabId, setTabId] = useState(overviewId);
   const [selectedIndex, setSelectedIndex] = useState(firstIndex);
   const families = useRemoteSearch(query, searchFamilies);
   const people = useRemoteSearch(query, searchPeople);
+  const documents = useRemoteSearch(query, searchDocuments);
 
-  const searches = {
-    families: { ...families, items: families.results.map(familyItem), open: onOpenFamily },
-    people: { ...people, items: people.results.map((person) => personItem(person, personPath)), open: onOpenPerson },
-  };
+  const kinds = [
+    { ...familyKind, ...families, items: families.results.map(familyItem), open: onOpenFamily },
+    { ...personKind, ...people, items: people.results.map((person) => personItem(person, personPath)), open: onOpenPerson },
+    { ...documentKind, ...documents, items: documents.results.map(documentItem) },
+  ];
+  const tabs = [overview, ...kinds];
   const tab = tabs.find((each) => each.id === tabId);
-  const { items, open, isSearching, hasError } = searches[tabId];
+  const shown = shownKinds(kinds, tabId);
+  const sections = searchSections(kinds, tabId);
+  const isSearching = shown.some((kind) => kind.isSearching);
+  const hasError = shown.some((kind) => kind.hasError);
   const hasQuery = Boolean(query.trim());
-  const hasItems = hasQuery && items.length > 0;
-  const lastIndex = items.length - 1;
+  const hasItems = hasQuery && sections.length > 0;
+  const lastIndex = sections.reduce((count, { items }) => count + items.length, 0) - 1;
   const activeIndex = Math.min(selectedIndex, lastIndex);
   const optionId = (index) => `${id}-option-${index}`;
 
@@ -77,7 +94,7 @@ function SearchDialog({ personPath, onOpenFamily, onOpenPerson, onClose }) {
     setSelectedIndex(firstIndex);
   };
 
-  const openItem = (event, item) => {
+  const openItem = (event, item, open) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     onClose();
     if (open) {
@@ -98,14 +115,14 @@ function SearchDialog({ personPath, onOpenFamily, onOpenPerson, onClose }) {
     }
   };
 
-  const countLabel = ({ items: found, isSearching: isLoading, hasError: hasFailed }, limit) => {
-    if (!hasQuery || isLoading || hasFailed) return undefined;
-    return found.length >= limit ? `${limit}+` : found.length;
+  const countLabel = (id) => {
+    const counted = shownKinds(kinds, id);
+    return hasQuery && !counted.some((kind) => kind.isSearching || kind.hasError) ? resultCount(counted) : undefined;
   };
 
   const message = () => {
-    if (!hasQuery) return 'Type a first, last or maiden name.';
-    if (hasError) return 'Could not search. Try again.';
+    if (!hasQuery) return 'Type a name, or words from the title or description of a document.';
+    if (hasError) return hasItems ? 'Some results could not be loaded. Try again.' : 'Could not search. Try again.';
     if (hasItems) return '';
     return isSearching ? 'Searching…' : tab.empty;
   };
@@ -130,14 +147,14 @@ function SearchDialog({ personPath, onOpenFamily, onOpenPerson, onClose }) {
             ref={inputRef}
             type="text"
             role="combobox"
-            aria-label="Name"
+            aria-label="Search"
             aria-autocomplete="list"
             aria-expanded={hasItems}
             aria-controls={`${id}-results`}
             aria-activedescendant={hasItems ? optionId(activeIndex) : undefined}
             autoComplete="off"
             spellCheck="false"
-            placeholder="Search by first, last or maiden name"
+            placeholder="Search families, people and documents"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -150,7 +167,7 @@ function SearchDialog({ personPath, onOpenFamily, onOpenPerson, onClose }) {
         <TabList
           id={id}
           label="What to search"
-          tabs={tabs.map(({ id: eachId, label, limit }) => ({ id: eachId, label, count: countLabel(searches[eachId], limit) }))}
+          tabs={tabs.map(({ id: eachId, label }) => ({ id: eachId, label, count: countLabel(eachId) }))}
           selected={tabId}
           onSelect={selectTab}
           onTabClick={() => inputRef.current.focus()}
@@ -162,43 +179,38 @@ function SearchDialog({ personPath, onOpenFamily, onOpenPerson, onClose }) {
             id={`${id}-results`}
             role="listbox"
             aria-label={tab.label}
-            data-tab={tabId}
             data-stale={isSearching}
             hidden={!hasItems}
           >
-            {hasItems && items.map((item, index) => (
-              <a
-                key={item.id}
-                ref={index === activeIndex ? activeLinkRef : undefined}
-                id={optionId(index)}
-                role="option"
-                aria-selected={index === activeIndex}
-                tabIndex={-1}
-                href={item.href}
-                onMouseMove={() => setSelectedIndex(index)}
-                onClick={(event) => openItem(event, item)}
-              >
-                <span className="global-search-avatars" aria-hidden="true">
-                  <PersonAvatars people={item.people} size={avatarSize} />
-                </span>
-                <span className="global-search-text">
-                  {item.people.map((person, personIndex) => (
-                    <span className="global-search-name" key={`${person.name}-${personIndex}`}>
-                      <strong>{person.name}</strong>
-                      {person.maiden_name && <span>({person.maiden_name})</span>}
-                      <small>{lifeYears(person)}</small>
-                    </span>
-                  ))}
-                  {item.details && <small className="global-search-details">{item.details}</small>}
-                </span>
-              </a>
+            {hasItems && sections.map(({ id: kindId, label, items, open, firstIndex: offset }) => (
+              <div key={kindId} role="group" aria-label={label} data-kind={kindId}>
+                {tabId === overviewId && <h3 aria-hidden="true">{label}</h3>}
+                {items.map((item, position) => {
+                  const index = offset + position;
+                  return (
+                    <a
+                      key={item.id}
+                      ref={index === activeIndex ? activeLinkRef : undefined}
+                      id={optionId(index)}
+                      role="option"
+                      aria-selected={index === activeIndex}
+                      tabIndex={-1}
+                      href={item.href}
+                      onMouseMove={() => setSelectedIndex(index)}
+                      onClick={(event) => openItem(event, item, open)}
+                    >
+                      <GlobalSearchResult item={item} />
+                    </a>
+                  );
+                })}
+              </div>
             ))}
           </div>
         </div>
         <footer className="global-search-footer">
           <span><kbd>↑</kbd><kbd>↓</kbd> Select</span>
           <span><kbd>↵</kbd> Open</span>
-          {hasItems && items.length >= tab.limit && <span>First {tab.limit} shown. Type more to narrow the list.</span>}
+          {hasItems && <span>{limitNote(kinds, tabId)}</span>}
         </footer>
       </div>
     </dialog>

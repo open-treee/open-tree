@@ -1,5 +1,6 @@
 export const selectedFamilyStorageKey = 'heritage.selectedFamilyId';
 
+const documentPagePattern = /^\/documents\/([\w-]+)\/?$/;
 const personPagePattern = /^\/people\/([\w-]+)\/?$/;
 
 const wordStartScore = 3;
@@ -65,6 +66,18 @@ export const personLinkFrom = (search) => {
 export const familyLinkFrom = (search) => new URLSearchParams(search).get('family') || '';
 
 export const familyTreePath = (familyId) => `/?family=${familyId}`;
+
+export const documentsPagePath = '/documents';
+
+export const isDocumentsPage = (pathname) => pathname.replace(/\/$/, '') === documentsPagePath;
+
+export const documentPageFrom = (pathname) => pathname.match(documentPagePattern)?.[1] ?? null;
+
+export const documentPagePath = (documentId) => `${documentsPagePath}/${documentId}`;
+
+export const documentGroupPath = (groupId) => `${documentsPagePath}?group=${groupId}`;
+
+export const documentGroupFrom = (search) => Number(new URLSearchParams(search).get('group')) || null;
 
 export const personPageFrom = (pathname) => pathname.match(personPagePattern)?.[1] ?? null;
 

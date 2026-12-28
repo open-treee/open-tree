@@ -1,14 +1,14 @@
 import { useRef } from 'react';
 import PropTypes from 'prop-types';
-import { photoCount, photoFileTypes, pickedFiles } from './photoFiles';
+import { pickedFiles } from './fileEntries';
 
 const shownFailures = 5;
 const pasteKeys = /Mac|iP(hone|ad)/.test(navigator.platform) ? '⌘V' : 'Ctrl+V';
 
-function PhotoPicker({ upload }) {
-  const photosInput = useRef(null);
+function FilePicker({ upload }) {
+  const filesInput = useRef(null);
   const folderInput = useRef(null);
-  const { photos, skipped, progress, result, readError, isUploading } = upload;
+  const { kind, accepted, skipped, progress, result, readError, isUploading } = upload;
   const hiddenFailures = result.failures.length - shownFailures;
 
   const pick = ({ target }) => {
@@ -18,21 +18,21 @@ function PhotoPicker({ upload }) {
 
   return (
     <>
-      <div className="photo-picker">
-        <p>Drop photos or folders here, or paste copied photos with {pasteKeys}</p>
-        <div className="photo-picker-actions">
-          <button type="button" className="import-modal-secondary" disabled={isUploading} onClick={() => photosInput.current.click()}>
-            Choose photos
+      <div className="file-picker">
+        <p>Drop {kind.plural} or folders here, or paste copied {kind.plural} with {pasteKeys}</p>
+        <div className="file-picker-actions">
+          <button type="button" className="import-modal-secondary" disabled={isUploading} onClick={() => filesInput.current.click()}>
+            Choose {kind.plural}
           </button>
           <button type="button" className="import-modal-secondary" disabled={isUploading} onClick={() => folderInput.current.click()}>
             Choose folder
           </button>
         </div>
-        <input ref={photosInput} type="file" accept={photoFileTypes} multiple hidden aria-label="Photos" onChange={pick} />
+        <input ref={filesInput} type="file" accept={kind.types} multiple hidden aria-label="Files" onChange={pick} />
         <input ref={folderInput} type="file" webkitdirectory="" hidden aria-label="Folder" onChange={pick} />
-        <small>JPEG, PNG or WebP. Photos in subfolders are added too.</small>
+        <small>{kind.formats} Subfolders are added too.</small>
       </div>
-      <div className="photo-picker-status" role="status">
+      <div className="file-picker-status" role="status">
         {progress && (
           <>
             <p>
@@ -44,25 +44,25 @@ function PhotoPicker({ upload }) {
         )}
         {!isUploading && result.added + result.repeated > 0 && (
           <p>
-            {photoCount(result.added)} added.
-            {result.repeated > 0 && ` ${photoCount(result.repeated)} already here.`}
+            {kind.count(result.added)} added.
+            {result.repeated > 0 && ` ${kind.count(result.repeated)} already here.`}
           </p>
         )}
-        {!isUploading && photos.length > 0 && (
+        {!isUploading && accepted.length > 0 && (
           <p>
-            {photoCount(photos.length)} to upload
+            {kind.count(accepted.length)} to upload
             <button type="button" className="photo-panel-link" onClick={upload.clear}>Clear</button>
           </p>
         )}
         {!isUploading && skipped > 0 && (
           <p className="import-modal-subtitle">
-            {photos.length ? '' : 'No photos to upload. '}Other files skipped: {skipped}.
+            {accepted.length ? '' : `No ${kind.plural} to upload. `}Other files skipped: {skipped}.
           </p>
         )}
       </div>
       {readError && <p className="import-modal-error" role="alert">{readError}</p>}
       {result.failures.length > 0 && (
-        <ul className="import-modal-error photo-picker-failures" role="alert">
+        <ul className="import-modal-error file-picker-failures" role="alert">
           {result.failures.slice(0, shownFailures).map(({ path, error }, index) => <li key={`${index}-${path}`}>{path}: {error}</li>)}
           {hiddenFailures > 0 && <li>And {hiddenFailures} more.</li>}
         </ul>
@@ -71,9 +71,15 @@ function PhotoPicker({ upload }) {
   );
 }
 
-PhotoPicker.propTypes = {
+FilePicker.propTypes = {
   upload: PropTypes.shape({
-    photos: PropTypes.arrayOf(PropTypes.object).isRequired,
+    kind: PropTypes.shape({
+      plural: PropTypes.string.isRequired,
+      types: PropTypes.string.isRequired,
+      formats: PropTypes.string.isRequired,
+      count: PropTypes.func.isRequired,
+    }).isRequired,
+    accepted: PropTypes.arrayOf(PropTypes.object).isRequired,
     skipped: PropTypes.number.isRequired,
     progress: PropTypes.shape({ current: PropTypes.number.isRequired, total: PropTypes.number.isRequired }),
     result: PropTypes.shape({
@@ -89,4 +95,4 @@ PhotoPicker.propTypes = {
   }).isRequired,
 };
 
-export default PhotoPicker;
+export default FilePicker;

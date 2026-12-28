@@ -6,6 +6,8 @@ const subjectLabels = {
   Photo: 'photo',
   PhotoComment: 'photo comment',
   MediaItem: 'media',
+  Document: 'document',
+  DocumentGroup: 'group of documents',
 };
 
 const actionLabels = {
@@ -34,7 +36,9 @@ const fieldLabels = {
   facebook_urls: 'Facebook',
   odnoklassniki_urls: 'Odnoklassniki',
   person_id: 'Person',
+  couple_id: 'Family',
   album_id: 'Album',
+  document_group_id: 'Group',
   author_id: 'Author',
 };
 

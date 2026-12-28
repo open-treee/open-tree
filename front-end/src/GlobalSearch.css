@@ -107,16 +107,43 @@
   background: var(--accent-soft);
 }
 
-.global-search-avatars {
+.global-search-results h3 {
+  margin: 0;
+  padding: 0.5rem 0.625rem 0.25rem;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.global-search-picture {
   display: flex;
   flex: none;
 }
 
-.global-search-results[data-tab='families'] .global-search-avatars {
+.global-search-results [data-kind='families'] .global-search-picture {
   width: 4.25rem;
 }
 
-.global-search-avatars .person-avatar + .person-avatar {
+.global-search-file {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  background: var(--surface-inset);
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.global-search-file img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.global-search-picture .person-avatar + .person-avatar {
   margin-left: -0.25rem;
 }
 

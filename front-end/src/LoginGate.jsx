@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react';
 import axios from './axiosConfig';
 import App from './App.jsx';
+import DocumentPage from './DocumentPage';
+import DocumentsPage from './DocumentsPage';
 import FaceScanStatus from './FaceScanStatus';
 import GlobalSearch from './GlobalSearch';
 import PersonPage from './PersonPage';
-import { personPageFrom, personPagePath } from './familyTreeSelection';
+import { documentPageFrom, isDocumentsPage, personPageFrom, personPagePath } from './familyTreeSelection';
 import { useThemePreference } from './useThemePreference';
 
 const UNAUTHORIZED = 401;
+
+const pageAt = (pathname) => {
+  const personId = personPageFrom(pathname);
+  const documentId = documentPageFrom(pathname);
+  if (personId) return <PersonPage personId={personId} />;
+  if (documentId) return <DocumentPage documentId={documentId} />;
+  return isDocumentsPage(pathname) ? <DocumentsPage /> : null;
+};
 
 function LoginGate() {
   useThemePreference();
@@ -55,12 +65,12 @@ function LoginGate() {
   }
 
   if (status === 'signedIn') {
-    const personId = personPageFrom(window.location.pathname);
+    const page = pageAt(window.location.pathname);
     return (
       <>
-        {personId ? (
+        {page ? (
           <>
-            <PersonPage personId={personId} />
+            {page}
             <GlobalSearch personPath={personPagePath} />
           </>
         ) : <App onSignOut={signOut} />}

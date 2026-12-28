@@ -5,10 +5,11 @@ A private, self-hosted family tree with photos. You keep the data: one SQLite fi
 ## What it does
 
 - **Tree** you can drag and zoom, with several marriages per person, adopted children and possible relatives to review.
-- **Person page** with editable facts, photos, video, texts and audio.
+- **Person page** with editable facts, photos, video, texts, audio and documents.
+- **Documents** (PDF, scans, Word, Excel, CSV and text files) of a person, of a family or on their own, one by one or a whole folder as a group. Each has its own page and link.
 - **Photos and albums** with people marked on them, comments, likes and a back side you can turn over.
 - **Face matching** in the browser: mark a person once, then confirm them on other photos. Pictures are not sent to any outside service.
-- **Search** with ⌘P by first, last and maiden name, in Cyrillic and Latin.
+- **Search** with ⌘P for families and people by first, last and maiden name, in Cyrillic and Latin, and for documents by title and description.
 - **GEDCOM** import and export, a list of changes, and merging of duplicates.
 
 ## Run it

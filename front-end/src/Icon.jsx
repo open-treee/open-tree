@@ -9,6 +9,7 @@ const paths = {
   expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
   flip: 'M12 3v18M9 6H4v12h5M15 6h5v12h-5',
+  folder: 'M3 6h6l2 2h10v11H3z',
   like: 'M12 20C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 3.5-2 6.5-9 11.5z',
   next: 'M9 5l7 7-7 7',
   panel: 'M4 5h16v14H4zM15 5v14',

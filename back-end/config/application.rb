@@ -16,6 +16,7 @@ module FamilyTreeApi
     config.load_defaults 7.1
     config.autoload_lib(ignore: %w[assets tasks])
     config.active_storage.service_urls_expire_in = 1.day
+    config.active_storage.content_types_allowed_inline += %w[image/webp]
     config.active_job.queue_adapter = ActiveJob::QueueAdapters::AsyncAdapter.new(
       min_threads: BACKGROUND_THREADS, max_threads: BACKGROUND_THREADS
     )
