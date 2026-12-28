@@ -33,6 +33,12 @@ function FormDialog({ title, className = '', submitLabel = 'Save', closeLabel = 
         event.preventDefault();
         if (!isSaving) onClose();
       }}
+      onClose={() => {
+        const dialog = dialogRef.current;
+        if (!dialog || dialog.open) return;
+        if (isSaving) dialog.showModal();
+        else onClose();
+      }}
     >
       <div className="import-modal-header">
         <h3 id={titleId}>{title}</h3>

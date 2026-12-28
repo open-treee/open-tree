@@ -32,7 +32,9 @@ function DocumentPage({ documentId }) {
       document.title = data.name;
     } catch (failure) {
       if (signal?.aborted) return;
-      setLoadError(failure.response?.status === NOT_FOUND ? 'There is no such document.' : 'Could not load the document. Refresh the page.');
+      const isMissing = failure.response?.status === NOT_FOUND;
+      if (isMissing) setItem(null);
+      setLoadError(isMissing ? 'There is no such document.' : 'Could not load the document. Refresh the page.');
     }
   }, [itemPath]);
 
@@ -55,9 +57,9 @@ function DocumentPage({ documentId }) {
       <nav className="person-page-bar">
         <a href={documentsPagePath}><Icon name="back" />Documents</a>
       </nav>
-      {loadError && <p className="person-page-message" role="alert">{loadError}</p>}
+      {loadError && !item && <p className="person-page-message" role="alert">{loadError}</p>}
       {!loadError && !item && <p className="person-page-message" role="status">Loading…</p>}
-      {!loadError && item && (
+      {item && (
         <main className="documents-page">
           <article className="person-page-card document-page">
             <h1>{item.name}</h1>
@@ -76,7 +78,7 @@ function DocumentPage({ documentId }) {
               <button type="button" className="import-modal-secondary" disabled={isSaving} onClick={() => setIsEditing(true)}>Edit</button>
               <button type="button" className="person-photo-delete" disabled={isSaving} onClick={remove}>Delete</button>
             </div>
-            {error && <p className="import-modal-error" role="alert">{error}</p>}
+            {(error || loadError) && <p className="import-modal-error" role="alert">{error || loadError}</p>}
             {isReadable(item) ? <iframe title={item.name} src={`${itemPath}/file`} /> : <DocumentPreview item={item} />}
             {!isPhoto(item) && !isReadable(item) && <p className="person-action-note">This type of file cannot be shown here. Download it to read it.</p>}
           </article>
