@@ -13,6 +13,8 @@ class Person < ApplicationRecord
         marriages:,
         children: cards(children),
         grandchildren:,
+        godparents: @person.godparents_for_api,
+        godchildren: cards(godchildren),
         duplicates:
       }
     end
@@ -44,6 +46,10 @@ class Person < ApplicationRecord
     def unlinked_grandchildren
       GrandparentLink.unresolved.where(grandparent: @person)
                      .includes(grandchild: { avatar_attachment: :blob }).map(&:grandchild)
+    end
+
+    def godchildren
+      Person.where(id: @person.godchild_links.select(:person_id)).not_deleted.with_attached_avatar.order(:id)
     end
 
     def duplicates

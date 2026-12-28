@@ -6,6 +6,8 @@
 #
 #  id                 :integer          not null, primary key
 #  adopted            :boolean          default(FALSE), not null
+#  baptism_date       :string
+#  baptism_place      :string
 #  birth_date         :string
 #  birth_place        :string
 #  city               :string
@@ -83,6 +85,9 @@ class Person < ApplicationRecord
                               inverse_of: :grandparent, dependent: :delete_all
   has_many :grandparent_links, class_name: 'GrandparentLink', foreign_key: :grandchild_id,
                                inverse_of: :grandchild, dependent: :delete_all
+  has_many :godparent_links, dependent: :destroy, inverse_of: :person
+  has_many :godchild_links, class_name: 'GodparentLink', foreign_key: :godparent_id,
+                            inverse_of: :godparent, dependent: :nullify
   has_many :relative_suggestions, dependent: :delete_all, inverse_of: :person
   has_many :candidate_suggestions, class_name: 'RelativeSuggestion', foreign_key: :candidate_id,
                                    dependent: :delete_all, inverse_of: :candidate
@@ -169,6 +174,18 @@ class Person < ApplicationRecord
     [first_name, last_name].compact_blank.join(' ').presence || "Person #{id}"
   end
 
+  def godparents_for_api
+    godparent_links.includes(godparent: { avatar_attachment: :blob }).order(:id).map(&:as_api)
+  end
+
+  # Replaces the list. Each entry is a person in the tree (`person_id` as uuid) or a free-text `name`.
+  def replace_godparents!(entries)
+    transaction do
+      godparent_links.destroy_all
+      godparent_entries(entries).each { |entry| add_godparent!(entry) }
+    end
+  end
+
   def avatar_checksum
     avatar.blob.checksum if avatar.attached?
   end
@@ -237,6 +254,20 @@ class Person < ApplicationRecord
     changes = super
     changes['avatar'] = [nil, 'new photo'] if attachment_changes.key?('avatar')
     changes
+  end
+
+  def godparent_entries(entries)
+    return [] if entries.blank?
+    return entries unless entries.respond_to?(:to_h) && !entries.is_a?(Array)
+
+    hash = entries.to_h
+    hash.keys.all? { |key| key.to_s.match?(/\A\d+\z/) } ? hash.values : [hash]
+  end
+
+  def add_godparent!(entry)
+    entry = entry.to_h.symbolize_keys
+    godparent = Person.find_by!(uuid: entry[:person_id]) if entry[:person_id].present?
+    godparent_links.create!(godparent:, name: entry[:name].presence || godparent&.display_name)
   end
 
   def default_first_name

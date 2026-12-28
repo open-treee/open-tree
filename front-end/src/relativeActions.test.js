@@ -46,6 +46,9 @@ test('builds a trimmed relative request for the selected person', () => {
         last_name: 'Smith',
         birth_date: '1984',
         end_date: '',
+        baptism_date: '',
+        baptism_place: '',
+        godparents: [],
       },
     },
   );
@@ -70,6 +73,9 @@ test('prefills the editor from a tree person while keeping missing values editab
     telegramUrl: '',
     createdById: '',
     editedById: '',
+    baptismDate: '',
+    baptismPlace: '',
+    godparents: [],
   });
 });
 
@@ -140,6 +146,7 @@ test('saves partial dates consistently when creating or editing a person', () =>
   assert.equal(buildReplacementPayload({ role: 'woman', person, pair: {} }).woman.birth_date, '1950-05');
   assert.deepEqual(buildRelativePayload({ personRole: 'man', relationship: 'daughter', person }).person, {
     first_name: 'Anna', last_name: '', maiden_name: '', birth_date: '1950-05', end_date: '1987',
+    baptism_date: '', baptism_place: '', godparents: [],
   });
   assert.equal(formatPersonDate('ABT 1950'), 'ABT 1950');
 });
@@ -166,6 +173,9 @@ test('includes a trimmed maiden name when creating a woman relative', () => {
         maiden_name: 'Brown',
         birth_date: '',
         end_date: '',
+        baptism_date: '',
+        baptism_place: '',
+        godparents: [],
       },
     },
   );
@@ -316,6 +326,7 @@ test('creates a child with the chosen parents, or with one unknown', () => {
     person: {
       first_name: 'Boris', last_name: 'Ivanov', birth_date: '2001', end_date: '', gender: 'male',
       father_id: 'ivan', mother_id: 'olga',
+      baptism_date: '', baptism_place: '', godparents: [],
     },
   });
   assert.equal(buildPersonPayload({ relationship: 'daughter', person, parents: ivanOnly }).person.mother_id, '');
@@ -374,6 +385,9 @@ test('builds a new person with a maiden name only for a woman', () => {
       end_date: '',
       city: 'Odesa',
       birth_place: 'Dilzhyler',
+      baptism_date: '',
+      baptism_place: '',
+      godparents: [],
       instagram_urls: ['https://www.instagram.com/anna/'],
     },
   });

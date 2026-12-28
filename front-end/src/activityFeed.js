@@ -8,6 +8,7 @@ const subjectLabels = {
   MediaItem: 'media',
   Document: 'document',
   DocumentGroup: 'group of documents',
+  GodparentLink: 'godparent',
 };
 
 const actionLabels = {
@@ -23,6 +24,9 @@ const fieldLabels = {
   third_name: 'Patronymic',
   maiden_name: 'Maiden name',
   birth_date: 'Birth date',
+  birth_place: 'Birthplace',
+  baptism_date: 'Baptism date',
+  baptism_place: 'Baptism place',
   end_date: 'End date',
   father_id: 'Father',
   mother_id: 'Mother',

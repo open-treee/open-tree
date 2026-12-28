@@ -67,7 +67,7 @@ ActiveRecord::Schema[7.1].define() do
     t.index ["person_id"], name: "index_activities_on_person_id"
     t.index ["subject_type", "subject_id"], name: "index_activities_on_subject_type_and_subject_id"
     t.check_constraint "action IN ('created', 'updated', 'deleted', 'restored')", name: "activities_action_check"
-    t.check_constraint "subject_type IN ('Person', 'Couple', 'Photo', 'PhotoComment', 'MediaItem', 'Document', 'DocumentGroup')", name: "activities_subject_type_check"
+    t.check_constraint "subject_type IN ('Person', 'Couple', 'Photo', 'PhotoComment', 'MediaItem', 'Document', 'DocumentGroup', 'GodparentLink')", name: "activities_subject_type_check"
   end
 
   create_table "admin_users", force: :cascade do |t|
@@ -157,6 +157,20 @@ ActiveRecord::Schema[7.1].define() do
     t.index ["person_id"], name: "index_documents_on_person_id"
     t.index ["uuid"], name: "index_documents_on_uuid", unique: true
     t.check_constraint "(person_id IS NOT NULL) + (couple_id IS NOT NULL) + (document_group_id IS NOT NULL) <= 1", name: "documents_single_owner"
+  end
+
+  create_table "godparent_links", force: :cascade do |t|
+    t.integer "person_id", null: false
+    t.integer "godparent_id"
+    t.string "name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["godparent_id"], name: "index_godparent_links_on_godparent_id"
+    t.index ["person_id", "godparent_id"], name: "index_godparent_links_on_person_and_godparent", unique: true, where: "godparent_id IS NOT NULL"
+    t.index ["person_id", "name"], name: "index_godparent_links_on_person_and_name", unique: true, where: "godparent_id IS NULL"
+    t.index ["person_id"], name: "index_godparent_links_on_person_id"
+    t.check_constraint "godparent_id IS NOT NULL OR (name IS NOT NULL AND name <> '')", name: "godparent_links_name_or_person"
+    t.check_constraint "godparent_id IS NULL OR godparent_id <> person_id", name: "godparent_links_distinct_people"
   end
 
   create_table "grandparent_links", force: :cascade do |t|
@@ -306,6 +320,8 @@ ActiveRecord::Schema[7.1].define() do
     t.json "facebook_urls", default: [], null: false
     t.string "birth_place"
     t.json "odnoklassniki_urls", default: [], null: false
+    t.string "baptism_date"
+    t.string "baptism_place"
     t.index ["father_id"], name: "index_people_on_father_id"
     t.index ["mother_id"], name: "index_people_on_mother_id"
     t.index ["uuid"], name: "index_people_on_uuid", unique: true
@@ -455,6 +471,8 @@ ActiveRecord::Schema[7.1].define() do
   add_foreign_key "documents", "couples", on_delete: :nullify
   add_foreign_key "documents", "document_groups", on_delete: :nullify
   add_foreign_key "documents", "people", on_delete: :nullify
+  add_foreign_key "godparent_links", "people", column: "godparent_id", on_delete: :nullify
+  add_foreign_key "godparent_links", "people", on_delete: :cascade
   add_foreign_key "grandparent_links", "people", column: "grandchild_id", on_delete: :cascade
   add_foreign_key "grandparent_links", "people", column: "grandparent_id", on_delete: :cascade
   add_foreign_key "instagram_candidate_people", "instagram_candidate_projects"

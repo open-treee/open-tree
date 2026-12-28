@@ -5,6 +5,7 @@ ActiveAdmin.register Person do
   actions :all, except: :destroy
   permit_params :first_name, :last_name, :third_name, :maiden_name, :gender, :birth_date, :birth_place, :end_date,
                 :deceased, :city, :phone, :telegram_url, :avatar, :father_id, :mother_id,
+                :baptism_date, :baptism_place,
                 instagram_urls: [], facebook_urls: [], odnoklassniki_urls: []
 
   scope :all, default: true
@@ -104,6 +105,8 @@ ActiveAdmin.register Person do
       f.input :gender, as: :select, collection: Person::GENDERS
       f.input :birth_date
       f.input :birth_place
+      f.input :baptism_date
+      f.input :baptism_place
       f.input :end_date
       f.input :deceased, label: 'Deceased (date unknown)'
       f.input :city
@@ -135,6 +138,9 @@ ActiveAdmin.register Person do
       row :gender
       row :birth_date
       row :birth_place
+      row :baptism_date
+      row :baptism_place
+      row('Godparents') { |person| person.godparent_links.order(:id).map(&:display_name).join(', ').presence }
       row :end_date
       row :deceased
       row :city

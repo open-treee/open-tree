@@ -30,9 +30,11 @@ class CoupleDecorator < ApplicationDecorator
     return if person.first_name.blank? && person.last_name.blank?
 
     fields = %i[first_name last_name third_name gender birth_date birth_place end_date deceased adopted city phone
-                instagram_urls facebook_urls odnoklassniki_urls telegram_url created_by_id edited_by_id]
+                instagram_urls facebook_urls odnoklassniki_urls telegram_url baptism_date baptism_place
+                created_by_id edited_by_id]
     attributes = person.slice(*fields, *(:maiden_name if role == :woman)).symbolize_keys
-    attributes.merge!(avatar_url: person.decorate.avatar_url, person_id: person.uuid)
+    attributes.merge!(avatar_url: person.decorate.avatar_url, person_id: person.uuid,
+                      godparents: person.godparents_for_api)
     ancestors = possible_ancestors(person)
     attributes[:possible_ancestors] = ancestors if ancestors.any?
     attributes

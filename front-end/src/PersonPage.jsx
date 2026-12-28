@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import AvatarEditor from './AvatarEditor';
+import BaptismDetails from './BaptismDetails';
 import axios from './axiosConfig';
 import EditableFact from './EditableFact';
 import Icon from './Icon';
@@ -22,6 +23,7 @@ const roles = {
   spouse: { male: 'Husband', female: 'Wife', unknown: 'Spouse' },
   child: { male: 'Son', female: 'Daughter', unknown: 'Child' },
   grandchild: { male: 'Grandson', female: 'Granddaughter', unknown: 'Grandchild' },
+  godchild: { male: 'Godson', female: 'Goddaughter', unknown: 'Godchild' },
 };
 
 const shortUrl = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
@@ -67,7 +69,7 @@ RelativeCards.propTypes = {
   noteFor: PropTypes.func,
 };
 
-function Family({ profile: { parents, marriages, children, grandchildren } }) {
+function Family({ profile: { parents, marriages, children, grandchildren, godchildren = [] } }) {
   const branches = [
     ...children.map((child) => ({ key: child.id, title: child.name, people: grandchildren.filter((person) => person.parent_id === child.id) })),
     { key: 'unknown', title: 'Parent unknown', people: grandchildren.filter((person) => !person.parent_id) },
@@ -76,12 +78,13 @@ function Family({ profile: { parents, marriages, children, grandchildren } }) {
   return (
     <section className="person-page-card" id="family">
       <h2>Family</h2>
-      {!parents.length && !marriages.length && !children.length && !grandchildren.length && (
+      {!parents.length && !marriages.length && !children.length && !grandchildren.length && !godchildren.length && (
         <p className="person-action-note">No relatives in the tree yet.</p>
       )}
       {parents.length > 0 && <><h3>Parents</h3><RelativeCards people={parents} role="parent" /></>}
       {marriages.length > 0 && <><h3>Married to</h3><RelativeCards people={marriages} role="spouse" noteFor={marriageYears} /></>}
       {children.length > 0 && <><h3>Children <span>{children.length}</span></h3><RelativeCards people={children} role="child" /></>}
+      {godchildren.length > 0 && <><h3>Godchildren <span>{godchildren.length}</span></h3><RelativeCards people={godchildren} role="godchild" /></>}
       {branches.length > 0 && (
         <>
           <h3>Grandchildren <span>{grandchildren.length}</span></h3>
@@ -103,6 +106,7 @@ Family.propTypes = {
     marriages: PropTypes.array.isRequired,
     children: PropTypes.array.isRequired,
     grandchildren: PropTypes.array.isRequired,
+    godchildren: PropTypes.array,
   }).isRequired,
 };
 
@@ -229,6 +233,11 @@ function PersonPage({ personId }) {
                 </EditableFact>
               ))}
             </dl>
+            <BaptismDetails
+              person={person}
+              editable={!person.deleted}
+              onSaved={() => load()}
+            />
           </header>
           <div className="person-page-sections">
             <Family profile={profile} />

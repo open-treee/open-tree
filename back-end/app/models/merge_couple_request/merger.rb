@@ -66,6 +66,7 @@ class MergeCoupleRequest
       mapping.each do |from, to|
         Person.where(father_id: from).update_all(father_id: to)
         Person.where(mother_id: from).update_all(mother_id: to)
+        repoint_godparents!(from, to)
         repoint_photos!(from, to)
         repoint_albums!(from, to)
         repoint_photo_tags!(from, to)
@@ -75,6 +76,29 @@ class MergeCoupleRequest
         end
         Couple.where(man_id: from).update_all(man_id: to)
         Couple.where(woman_id: from).update_all(woman_id: to)
+      end
+    end
+
+    def repoint_godparents!(from, to)
+      GodparentLink.where(person_id: from).find_each { |link| move_godparent_link!(link, person_id: to) }
+      GodparentLink.where(godparent_id: from).find_each { |link| move_godparent_link!(link, godparent_id: to) }
+    end
+
+    def move_godparent_link!(link, changes)
+      link.assign_attributes(changes)
+      if link.person_id == link.godparent_id || duplicate_godparent_link?(link)
+        link.destroy!
+      else
+        link.save!
+      end
+    end
+
+    def duplicate_godparent_link?(link)
+      scope = GodparentLink.where(person_id: link.person_id).where.not(id: link.id)
+      if link.godparent_id
+        scope.exists?(godparent_id: link.godparent_id)
+      else
+        scope.exists?(godparent_id: nil, name: link.name)
       end
     end
 

@@ -14,6 +14,8 @@ import PersonDateField from './PersonDateField';
 import PersonNameTokens from './PersonNameTokens';
 import PersonRelativeSuggestions from './PersonRelativeSuggestions';
 import PersonPhotos from './PersonPhotos';
+import BaptismFields from './BaptismFields';
+import { baptismPayload, emptyBaptismForm } from './baptism';
 import NewPersonModal from './NewPersonModal';
 import GedcomImportModal from './GedcomImportModal';
 import AvatarCropModal from './AvatarCropModal';
@@ -90,6 +92,7 @@ const emptyPersonForm = {
   telegramUrl: '',
   createdById: '',
   editedById: '',
+  ...emptyBaptismForm,
 };
 
 const emptyEditorPartner = { firstName: '', lastName: '', maidenName: '' };
@@ -1534,6 +1537,7 @@ function App({ onSignOut }) {
           third_name: personForm.thirdName.trim(),
           city: personForm.city.trim(),
           birth_place: personForm.birthPlace.trim(),
+          ...baptismPayload(personForm),
           gender: personForm.gender,
           ...(personForm.gender === 'female' && { maiden_name: personForm.maidenName.trim() }),
           adopted: personForm.adopted,
@@ -2222,6 +2226,17 @@ function App({ onSignOut }) {
                   {renderAdminField('Created by', 'createdById')}
                   {renderAdminField('Edited by', 'editedById')}
                   {renderParentsField()}
+                  <BaptismFields
+                    key={`baptism-${selectedPerson.person_id}`}
+                    value={{
+                      baptismDate: personForm.baptismDate,
+                      baptismPlace: personForm.baptismPlace,
+                      godparents: personForm.godparents,
+                    }}
+                    onChange={(baptism) => setPersonForm((current) => ({ ...current, ...baptism }))}
+                    excludePersonId={selectedPerson.person_id}
+                    isSaving={isSavingPersonAction}
+                  />
                   <label className="person-action-checkbox person-action-wide">
                     <input
                       type="checkbox"
@@ -2493,6 +2508,15 @@ function App({ onSignOut }) {
                   {renderPersonDateField('Birth date', 'birthDate')}
                   {renderPersonDateField('End date', 'endDate')}
                   {[...childRelationships, ...siblingRelationships].includes(personAction.relationship) && renderAdoptedField()}
+                  <BaptismFields
+                    value={{
+                      baptismDate: personForm.baptismDate,
+                      baptismPlace: personForm.baptismPlace,
+                      godparents: personForm.godparents,
+                    }}
+                    onChange={(baptism) => setPersonForm((current) => ({ ...current, ...baptism }))}
+                    isSaving={isSavingPersonAction}
+                  />
                 </div>
               )}
               {(isAddingAncestor || isAddingGrandchild || personAction.type === 'spouse' || (personAction.type === 'relative' && parentOptions?.length > 0))

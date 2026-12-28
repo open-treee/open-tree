@@ -30,7 +30,7 @@ class MergeAmbiguousItem < ApplicationRecord
   include MergeChoices
 
   MERGE_FIELDS = %w[
-    first_name last_name maiden_name gender birth_date birth_place end_date
+    first_name last_name maiden_name gender birth_date birth_place baptism_date baptism_place end_date
     phone instagram_urls facebook_urls odnoklassniki_urls telegram_url father_id mother_id avatar
   ].freeze
 

@@ -4,8 +4,8 @@ module Api
   class PeopleController < BaseController
     PERSON_FIELDS = [
       :first_name, :last_name, :third_name, :maiden_name, :gender, :birth_date, :birth_place, :end_date, :deceased,
-      :adopted, :city, :phone, :telegram_url, :avatar,
-      { instagram_urls: [], facebook_urls: [], odnoklassniki_urls: [] }
+      :adopted, :city, :phone, :telegram_url, :avatar, :baptism_date, :baptism_place,
+      { instagram_urls: [], facebook_urls: [], odnoklassniki_urls: [], godparents: %i[person_id name] }
     ].freeze
     SEARCH_LIMIT = 10
     UUID_FORMAT = /\A[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\z/i
@@ -18,7 +18,7 @@ module Api
     def index
       searching = params.key?(:q)
       people = searching ? search(Person.all, params[:q]).with_relatives : Person.order(:last_name, :first_name, :id)
-      people = people.includes(:father, :mother, avatar_attachment: :blob)
+      people = people.includes(:father, :mother, :godparent_links, avatar_attachment: :blob)
       render json: people.map { |person| searching ? person.decorate.search_attributes : person.decorate.attributes }
     end
 
@@ -37,7 +37,12 @@ module Api
     end
 
     def update
-      @person.update!(person_params)
+      attributes = person_params
+      godparents = attributes.delete(:godparents) if godparents_given?
+      Person.transaction do
+        @person.update!(attributes)
+        @person.replace_godparents!(godparents) if godparents_given?
+      end
       render json: @person.decorate.attributes
     end
 
@@ -90,6 +95,10 @@ module Api
     end
 
     # father_id/mother_id arrive as public ids; blank clears a parent.
+    def godparents_given?
+      params[:person]&.key?(:godparents)
+    end
+
     def person_params
       attributes = params.require(:person).permit(*PERSON_FIELDS, :father_id, :mother_id, :created_by_id, :edited_by_id)
       %i[father_id mother_id].each do |key|
