@@ -12,6 +12,7 @@ module PartialDate
   WORD = /\d+|\p{L}+/
   YEAR = /\A\d{4}\z/
   MONTH_OR_DAY = /\A\d{1,2}\z/
+  MONTH_OR_DAY_LENGTH = 2
 
   module_function
 
@@ -22,6 +23,13 @@ module PartialDate
     numbers.reverse! unless words.first == year
     month = month_named_in(words) || numbers.shift
     { year:, month:, day: numbers.first }.compact.transform_values(&:to_i)
+  end
+
+  def normalize(text)
+    date = parse(text)
+    return text.to_s.squish unless date[:year]
+
+    date.values_at(:year, :month, :day).compact.map { |part| part.to_s.rjust(MONTH_OR_DAY_LENGTH, '0') }.join('-')
   end
 
   def month_named_in(words)
