@@ -11,7 +11,7 @@ module Api
     end
 
     rescue_from Facebook::AlbumImport::Error, Facebook::PhotoDownload::Error, Facebook::PhotoCommentImport::Error,
-                Facebook::PhotoLikeImport::Error, ImageUpload::InvalidImage do |error|
+                Facebook::PhotoLikeImport::Error, ImageUpload::InvalidImage, Person::AssignRelative::Error do |error|
       render json: { error: error.message }, status: :unprocessable_entity
     end
 
@@ -26,17 +26,25 @@ module Api
     def create
       return render_already_linked if profile_owner
 
-      first_name, last_name = params.require(:person)[:name].to_s.squish.split(' ', NAME_PARTS)
-      person = Person::Create.call(first_name:, last_name:, facebook_urls: [profile_url])
-      render json: person.decorate.chrome_extension_attributes, status: :created
+      render json: create_person.decorate.chrome_extension_attributes, status: :created
     end
 
     def update
-      person = Person.not_deleted.find_by!(uuid: params[:uuid])
+      person = photo_person
       return render_already_linked if profile_owner && profile_owner != person
 
-      person.update!(facebook_urls: [*person.facebook_urls, profile_url]) unless profile_owner == person
+      person.facebook_urls += [profile_url] unless profile_owner
+      person.update!(unknown_details(person))
+      Facebook::AuthorImport.save_avatar(person, params[:person][:photo_url])
       render json: person.decorate.chrome_extension_attributes
+    end
+
+    def create_spouse
+      person = photo_person
+      spouse = Person.transaction do
+        (profile_owner&.reload || create_person).tap { |partner| Facebook::SpouseImport.call(person, partner) }
+      end
+      render json: spouse.decorate.chrome_extension_attributes, status: spouse.previously_new_record? ? :created : :ok
     end
 
     def create_album
@@ -82,6 +90,18 @@ module Api
 
     def imported_album
       photo_person.albums.where.not(facebook_url: nil).find(params[:album_id]) if params.key?(:album_id)
+    end
+
+    def create_person
+      first_name, last_name = params.require(:person)[:name].to_s.squish.split(' ', NAME_PARTS)
+      Person::Create.call(first_name:, last_name:, facebook_urls: [profile_url])
+    end
+
+    def unknown_details(person)
+      details = params.require(:person).permit(:birth_date, :city, :gender)
+      { birth_date: PartialDate.normalize(details[:birth_date]), city: details[:city].to_s.squish,
+        gender: details[:gender].presence_in(Person::GENDERS) }
+        .compact_blank.reject { |field, _| person[field].present? }
     end
 
     def profile_link = params.require(:person)[:url]
