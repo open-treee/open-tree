@@ -39,13 +39,15 @@ module Api
     end
 
     def destroy
-      photos.find(params[:id]).destroy!
+      (gallery_photos || Photo).find(params[:id]).destroy!
       head :no_content
     end
 
     private
 
-    def photos = (@album || @person)&.photos || Photo.unassigned
+    def gallery_photos = (@album || @person)&.photos
+
+    def photos = gallery_photos || Photo.unassigned
 
     def repeated_photo
       upload = params[:photo]

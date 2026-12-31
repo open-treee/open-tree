@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 import PropTypes from 'prop-types';
 import PersonPhotos from './PersonPhotos';
 
-function LoosePhotosModal({ onClose }) {
+function LoosePhotosModal({ onAvatarChange, onClose }) {
   const dialogRef = useRef(null);
   const titleId = useId();
 
@@ -26,12 +26,13 @@ function LoosePhotosModal({ onClose }) {
         <h3 id={titleId}>Photos without a person</h3>
         <button type="button" className="import-modal-close" aria-label="Close" onClick={onClose}>✕</button>
       </div>
-      <PersonPhotos basePath="/api" canAssign startExpanded />
+      <PersonPhotos basePath="/api" canAssign startExpanded onAvatarChange={onAvatarChange} />
     </dialog>
   );
 }
 
 LoosePhotosModal.propTypes = {
+  onAvatarChange: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired,
 };
 

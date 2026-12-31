@@ -6,10 +6,16 @@ RSpec.describe Facebook::PhotoDownload do
   let(:page_url) { 'https://www.facebook.com/photo/?fbid=12345' }
   let(:public_address) { '203.0.113.10' }
 
+  def stub_addresses(host, *addresses)
+    port = URI::HTTPS::DEFAULT_PORT
+    resolved = addresses.map { |address| Addrinfo.tcp(address, port) }
+    allow(Addrinfo).to receive(:getaddrinfo).with(host, port, nil, :STREAM).and_return(resolved)
+  end
+
   def stub_download(url, response, body = '')
     uri = URI(url)
     http = instance_double(Net::HTTP)
-    allow(Resolv).to receive(:getaddresses).with(uri.host).and_return([public_address])
+    stub_addresses(uri.host, public_address)
     allow(Net::HTTP).to receive(:new).with(uri.host, uri.port, nil).and_return(http)
     expect(http).to receive(:ipaddr=).with(public_address)
     allow(http).to receive(:use_ssl=).with(true)
@@ -48,13 +54,13 @@ RSpec.describe Facebook::PhotoDownload do
     redirect = Net::HTTPFound.new('1.1', '302', 'Found')
     redirect['location'] = 'https://facebook.com.example.test/photo'
     stub_download(page_url, redirect)
-    expect(Resolv).not_to receive(:getaddresses).with('facebook.com.example.test')
+    expect(Addrinfo).not_to receive(:getaddrinfo).with('facebook.com.example.test', any_args)
 
     expect { described_class.call(page_url) }.to raise_error(described_class::Error, /Enter a Facebook photo link/)
   end
 
   it 'rejects a Facebook hostname resolving to a loopback address' do
-    allow(Resolv).to receive(:getaddresses).with(URI(photo_url).host).and_return(['::ffff:127.0.0.1'])
+    stub_addresses(URI(photo_url).host, '::ffff:127.0.0.1')
     expect(Net::HTTP).not_to receive(:new)
 
     expect { described_class.call(photo_url) }.to raise_error(described_class::Error, /Could not load/)

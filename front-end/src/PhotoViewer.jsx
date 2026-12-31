@@ -4,12 +4,14 @@ import Icon from './Icon';
 import PhotoPanel from './PhotoPanel';
 import PhotoStage from './PhotoStage';
 import { photoSides } from './photoSides';
+import { shortcuts } from './shortcuts';
 import { usePhotoFaces } from './usePhotoFaces';
+import { useShortcut } from './useShortcut';
 import './PhotoViewer.css';
 
 const oneStep = 1;
 
-function PhotoViewer({ photos, photoId, path, canAssign, onSelect, onChange, onAuthorChange, onClose }) {
+function PhotoViewer({ photos, photoId, path, canAssign, onSelect, onChange, onAuthorChange, onAvatarChange, onClose }) {
   const dialogRef = useRef(null);
   const screenRef = useRef(null);
   const [isPanelOpen, setIsPanelOpen] = useState(true);
@@ -72,17 +74,15 @@ function PhotoViewer({ photos, photoId, path, canAssign, onSelect, onChange, onA
     else onClose();
   };
 
+  useShortcut(shortcuts.previousPhoto, () => openPhoto(previousPhoto), dialogRef);
+  useShortcut(shortcuts.nextPhoto, () => openPhoto(nextPhoto), dialogRef);
+
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (dialogRef.current.querySelector('dialog[open]')) return;
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        event.stopPropagation();
-        if (!event.target.closest('form')) goBack();
-      }
-      if (event.target.closest('input, textarea, select')) return;
-      if (event.key === 'ArrowLeft') openPhoto(previousPhoto);
-      if (event.key === 'ArrowRight') openPhoto(nextPhoto);
+      if (event.key !== 'Escape' || dialogRef.current.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.target.closest('form')) goBack();
     };
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
@@ -172,6 +172,7 @@ function PhotoViewer({ photos, photoId, path, canAssign, onSelect, onChange, onA
             onSigned={addTags}
             onBackChange={changeBack}
             onAuthorChange={onAuthorChange}
+            onAvatarChange={onAvatarChange}
             onRemoved={leavePhoto}
           />
         </aside>
@@ -188,6 +189,7 @@ PhotoViewer.propTypes = {
   onSelect: PropTypes.func.isRequired,
   onChange: PropTypes.func.isRequired,
   onAuthorChange: PropTypes.func.isRequired,
+  onAvatarChange: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired,
 };
 
