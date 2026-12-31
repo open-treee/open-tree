@@ -1,6 +1,6 @@
 require 'ipaddr'
 require 'net/http'
-require 'resolv'
+require 'socket'
 require 'stringio'
 require 'timeout'
 
@@ -39,7 +39,7 @@ module Facebook
     def call
       image = Timeout.timeout(TOTAL_TIMEOUT_SECONDS) { fetch_image }
       StringIO.new(image.body)
-    rescue Resolv::ResolvError, Timeout::Error, SocketError, SystemCallError, IOError, OpenSSL::SSL::SSLError,
+    rescue Timeout::Error, SocketError, SystemCallError, IOError, OpenSSL::SSL::SSLError,
            Net::HTTPBadResponse, URI::InvalidURIError
       raise Error, UNAVAILABLE
     end
@@ -102,8 +102,10 @@ module Facebook
         BLOCKED_RANGES.none? { |range| range.include?(address) }
     end
 
+    def addresses_of(uri) = Addrinfo.getaddrinfo(uri.host, uri.port, nil, :STREAM).map(&:ip_address)
+
     def download(uri)
-      addresses = Resolv.getaddresses(uri.host)
+      addresses = addresses_of(uri)
       raise Error, UNAVAILABLE if addresses.empty? || !addresses.all? { |address| public_address?(address) }
 
       http = Net::HTTP.new(uri.host, uri.port, nil)

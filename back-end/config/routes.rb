@@ -32,6 +32,7 @@ Rails.application.routes.draw do
       resource :odnoklassniki_avatar, only: :create, module: :people
       resource :avatar, only: :destroy, module: :people
       resource :profile, only: :show, module: :people
+      resources :duplicates, only: :destroy, module: :people
       resources :tagged_photos, only: :index, module: :people
       resource :face, only: :update, module: :people
     end

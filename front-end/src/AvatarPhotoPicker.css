@@ -1,0 +1,15 @@
+dialog.avatar-photo-picker {
+  width: min(720px, 100%);
+}
+
+.avatar-photo-picker h4 {
+  margin: 0.5rem 0 0;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.avatar-photo-picker h4 span {
+  margin-left: 0.25rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}

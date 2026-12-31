@@ -15,7 +15,7 @@ import './PersonMedia.css';
 const photoTab = 'photo';
 const documentsTab = 'documents';
 
-function PersonMedia({ person }) {
+function PersonMedia({ person, onAvatarChange }) {
   const id = useId();
   const [selected, setSelected] = useState(photoTab);
   const [photoCount, setPhotoCount] = useState();
@@ -53,7 +53,13 @@ function PersonMedia({ person }) {
       <h2>Media</h2>
       <TabList id={id} label="Kind of media" tabs={tabs} selected={selected} onSelect={setSelected} />
       <div {...panelProps(photoTab)}>
-        <PersonPhotos basePath={personPath} startExpanded onCountChange={setPhotoCount} />
+        <PersonPhotos
+          basePath={personPath}
+          avatarUrl={person.avatar_url}
+          startExpanded
+          onCountChange={setPhotoCount}
+          onAvatarChange={onAvatarChange}
+        />
       </div>
       {mediaKinds.map((mediaKind) => (
         <div key={mediaKind.kind} {...panelProps(mediaKind.kind)}>
@@ -84,7 +90,12 @@ function PersonMedia({ person }) {
 }
 
 PersonMedia.propTypes = {
-  person: PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired }).isRequired,
+  person: PropTypes.shape({
+    id: PropTypes.string.isRequired,
+    name: PropTypes.string.isRequired,
+    avatar_url: PropTypes.string,
+  }).isRequired,
+  onAvatarChange: PropTypes.func.isRequired,
 };
 
 export default PersonMedia;

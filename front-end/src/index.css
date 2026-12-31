@@ -50,7 +50,6 @@
 
   --shadow-rgb: 15, 23, 42;
   --overlay: rgba(15, 23, 42, 0.58);
-  --overlay-strong: rgba(15, 23, 42, 0.65);
 
   --picker-bg: radial-gradient(circle at top, #e0f2fe, #ffffff 55%);
   --modal-header-bg: linear-gradient(135deg, #eff6ff, #f5f3ff);
@@ -141,7 +140,6 @@
 
   --shadow-rgb: 0, 0, 0;
   --overlay: rgba(3, 7, 18, 0.72);
-  --overlay-strong: rgba(3, 7, 18, 0.8);
 
   --picker-bg: radial-gradient(circle at top, #14263f, #0b1220 55%);
   --modal-header-bg: linear-gradient(135deg, #1b2743, #241f45);

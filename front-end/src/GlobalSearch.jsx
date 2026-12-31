@@ -5,13 +5,13 @@ import { documentGroupPath, documentPagePath, familyTreePath } from './familyTre
 import GlobalSearchResult from './GlobalSearchResult';
 import Icon from './Icon';
 import { limitNote, overviewId, resultCount, searchSections, shownKinds } from './searchSections';
+import { shortcuts } from './shortcuts';
 import TabList from './TabList';
 import { panelElementId, tabElementId } from './tabs';
 import { searchDocuments, searchFamilies, searchPeople, useRemoteSearch } from './useRemoteSearch';
+import { useShortcut } from './useShortcut';
 import './GlobalSearch.css';
 
-const shortcutCode = 'KeyP';
-const openModalSelector = 'dialog[open], [aria-modal="true"]';
 const firstIndex = 0;
 const steps = { ArrowDown: 1, ArrowUp: -1 };
 
@@ -77,6 +77,8 @@ function SearchDialog({ personPath, onOpenFamily, onOpenPerson, onClose }) {
   const lastIndex = sections.reduce((count, { items }) => count + items.length, 0) - 1;
   const activeIndex = Math.min(selectedIndex, lastIndex);
   const optionId = (index) => `${id}-option-${index}`;
+
+  useShortcut(shortcuts.search, onClose, dialogRef);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -229,16 +231,7 @@ function GlobalSearch(props) {
   const [isOpen, setIsOpen] = useState(false);
   const close = useCallback(() => setIsOpen(false), []);
 
-  useEffect(() => {
-    const handleShortcut = (event) => {
-      const hasModifier = (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey;
-      if (event.code !== shortcutCode || !hasModifier) return;
-      event.preventDefault();
-      if (!event.repeat) setIsOpen((wasOpen) => !wasOpen && !document.querySelector(openModalSelector));
-    };
-    window.addEventListener('keydown', handleShortcut);
-    return () => window.removeEventListener('keydown', handleShortcut);
-  }, []);
+  useShortcut(shortcuts.search, () => setIsOpen(true));
 
   return isOpen && <SearchDialog {...props} onClose={close} />;
 }

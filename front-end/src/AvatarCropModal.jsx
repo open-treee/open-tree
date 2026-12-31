@@ -1,158 +1,133 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { useDismissOnOutsideClick } from './useDismissOnOutsideClick';
+import {
+  circleSize, maxZoomLevel, movedView, placement, scaleAtLevel, stageSize, startView, zoomedView, zoomLevelOf,
+} from './avatarCrop';
+import FormDialog from './FormDialog';
+import { useImage } from './useImage';
 
-const canvasSize = 320;
-const circleSize = 220;
-const maxScale = 3;
-const wheelStep = 0.05;
+const wheelZoom = 1.05;
+const backgroundColor = '#ffffff';
+const outputType = 'image/jpeg';
+const outputQuality = 0.9;
+const outputName = 'avatar.jpg';
 
-// Where the image sits on the stage canvas, centred and moved by the drag offset.
-const placement = (image, scale, offset) => {
-  const width = image.width * scale;
-  const height = image.height * scale;
-  return { x: (canvasSize - width) / 2 + offset.x, y: (canvasSize - height) / 2 + offset.y, width, height };
+const draw = (canvas, image, view) => {
+  const { x, y, width, height } = placement(image, view, canvas.width);
+  const context = canvas.getContext('2d');
+  context.fillStyle = backgroundColor;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, x, y, width, height);
 };
 
-// Crops the chosen image to the circle. Pointer events, so dragging works with a finger as well as a mouse.
-function AvatarCropModal({ file, onCancel, onSave }) {
-  const modalRef = useRef(null);
+const croppedFile = async (image, view, name) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = circleSize;
+  canvas.height = circleSize;
+  draw(canvas, image, view);
+  const blob = await new Promise((resolve) => { canvas.toBlob(resolve, outputType, outputQuality); });
+  if (!blob) throw new Error('The browser could not crop the photo');
+  return new File([blob], name, { type: outputType });
+};
+
+function AvatarCropModal({ source, face, onCancel, onSave }) {
   const canvasRef = useRef(null);
-  const dragStartRef = useRef(null);
-  const [image, setImage] = useState(null);
-  const [minScale, setMinScale] = useState(1);
-  const [scale, setScale] = useState(1);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-
-  useDismissOnOutsideClick(true, modalRef, onCancel);
-
-  useEffect(() => {
-    const objectUrl = URL.createObjectURL(file);
-    const nextImage = new Image();
-    nextImage.onload = () => {
-      const fitScale = Math.min(circleSize / nextImage.width, circleSize / nextImage.height, 1);
-      setMinScale(fitScale);
-      setScale(fitScale);
-      setOffset({ x: 0, y: 0 });
-      setImage(nextImage);
-    };
-    nextImage.src = objectUrl;
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [file]);
+  const zoomRef = useRef(null);
+  const pointerRef = useRef(null);
+  const { image, hasFailed } = useImage(source);
+  const firstView = useMemo(() => image && startView(image, face), [image, face]);
+  const [changedView, setChangedView] = useState(null);
+  const view = changedView ?? firstView;
 
   useEffect(() => {
-    if (!image) {
-      return;
-    }
-    const context = canvasRef.current.getContext('2d');
-    const { x, y, width, height } = placement(image, scale, offset);
-    context.fillStyle = '#ffffff';
-    context.fillRect(0, 0, canvasSize, canvasSize);
-    context.drawImage(image, x, y, width, height);
-  }, [image, scale, offset]);
+    if (image) zoomRef.current.focus();
+  }, [image]);
 
-  const save = async () => {
-    if (!image) {
-      return;
-    }
-    const output = document.createElement('canvas');
-    output.width = circleSize;
-    output.height = circleSize;
-    const context = output.getContext('2d');
-    const { x, y, width, height } = placement(image, scale, offset);
-    const cropStart = (canvasSize - circleSize) / 2;
-    context.fillStyle = '#ffffff';
-    context.fillRect(0, 0, circleSize, circleSize);
-    context.drawImage(image, x - cropStart, y - cropStart, width, height);
-    const blob = await new Promise((resolve) => output.toBlob(resolve, 'image/jpeg', 0.9));
-    if (blob) {
-      onSave(new File([blob], file.name || 'avatar.jpg', { type: blob.type }));
-    }
+  useEffect(() => {
+    if (image) draw(canvasRef.current, image, view);
+  }, [image, view]);
+
+  const changeView = (change) => {
+    if (image) setChangedView((current) => change(current ?? firstView));
   };
-
-  const saveRef = useRef(save);
-  saveRef.current = save;
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        saveRef.current();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
 
   const startDrag = (event) => {
-    event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    dragStartRef.current = { x: event.clientX - offset.x, y: event.clientY - offset.y };
+    pointerRef.current = { x: event.clientX, y: event.clientY };
   };
 
-  const drag = (event) => {
-    if (dragStartRef.current) {
-      setOffset({ x: event.clientX - dragStartRef.current.x, y: event.clientY - dragStartRef.current.y });
-    }
+  const drag = ({ clientX: x, clientY: y }) => {
+    if (!pointerRef.current) return;
+    const shift = { x: x - pointerRef.current.x, y: y - pointerRef.current.y };
+    pointerRef.current = { x, y };
+    changeView((current) => movedView(current, shift));
   };
 
   const endDrag = () => {
-    dragStartRef.current = null;
+    pointerRef.current = null;
   };
 
-  const zoomWithWheel = (event) => {
-    const delta = event.deltaY > 0 ? -wheelStep : wheelStep;
-    setScale((current) => Math.min(maxScale, Math.max(minScale, Number((current + delta).toFixed(2)))));
-  };
+  const zoomWithWheel = ({ deltaY }) => changeView((current) => (
+    zoomedView(image, current, deltaY > 0 ? current.scale / wheelZoom : current.scale * wheelZoom)
+  ));
 
   return (
-    <div className="crop-modal-overlay" role="dialog" aria-modal="true" aria-label="Crop avatar">
-      <div className="crop-modal" ref={modalRef}>
-        <div className="crop-modal-header">
-          <h3>Crop avatar</h3>
-          <button type="button" onClick={onCancel} className="crop-modal-close" aria-label="Close">
-            ✕
-          </button>
-        </div>
-        <p className="crop-modal-subtitle">Drag to position. Scroll or use the slider to zoom. Press Enter to save.</p>
-        <div className="cropper-stage" onWheel={zoomWithWheel}>
-          <canvas
-            ref={canvasRef}
-            width={canvasSize}
-            height={canvasSize}
-            style={{ touchAction: 'none' }}
-            onPointerDown={startDrag}
-            onPointerMove={drag}
-            onPointerUp={endDrag}
-            onPointerCancel={endDrag}
-          />
-          <div className="cropper-circle" style={{ width: circleSize, height: circleSize }} />
-        </div>
-        <label className="cropper-zoom">
-          Zoom
-          <input
-            type="range"
-            min={minScale}
-            max={maxScale}
-            step="0.01"
-            value={scale}
-            onChange={(event) => setScale(Number(event.target.value))}
-          />
-        </label>
-        <div className="crop-modal-actions">
-          <button type="button" className="crop-modal-secondary" onClick={onCancel}>
-            Cancel
-          </button>
-          <button type="button" className="crop-modal-primary" onClick={save} disabled={!image}>
-            Save photo
-          </button>
-        </div>
-      </div>
-    </div>
+    <FormDialog
+      title="Crop avatar"
+      submitLabel="Save photo"
+      canSave={Boolean(image)}
+      onSubmit={async () => onSave(await croppedFile(image, view, source.name || outputName))}
+      onClose={onCancel}
+    >
+      {() => (
+        <>
+          {hasFailed ? (
+            <p className="import-modal-error" role="alert">Could not open this photo. Choose another one.</p>
+          ) : (
+            <p className="import-modal-subtitle">
+              {image ? 'Drag to position. Scroll or use the slider to zoom. Press Enter to save.' : 'Opening the photo…'}
+            </p>
+          )}
+          <div className="cropper-stage" onWheel={zoomWithWheel}>
+            <canvas
+              ref={canvasRef}
+              width={stageSize}
+              height={stageSize}
+              onPointerDown={startDrag}
+              onPointerMove={drag}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+            />
+            <div className="cropper-circle" style={{ width: circleSize, height: circleSize }} />
+          </div>
+          <label>
+            Zoom
+            <input
+              ref={zoomRef}
+              type="range"
+              max={maxZoomLevel}
+              value={image ? zoomLevelOf(image, view.scale) : 0}
+              disabled={!image}
+              onChange={({ target }) => {
+                const scale = scaleAtLevel(image, Number(target.value));
+                changeView((current) => zoomedView(image, current, scale));
+              }}
+            />
+          </label>
+        </>
+      )}
+    </FormDialog>
   );
 }
 
 AvatarCropModal.propTypes = {
-  file: PropTypes.instanceOf(Blob).isRequired,
+  source: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Blob)]).isRequired,
+  face: PropTypes.shape({
+    x: PropTypes.number.isRequired,
+    y: PropTypes.number.isRequired,
+    width: PropTypes.number.isRequired,
+    height: PropTypes.number.isRequired,
+  }),
   onCancel: PropTypes.func.isRequired,
   onSave: PropTypes.func.isRequired,
 };

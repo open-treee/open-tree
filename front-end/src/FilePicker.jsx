@@ -1,9 +1,10 @@
 import { useRef } from 'react';
 import PropTypes from 'prop-types';
 import { pickedFiles } from './fileEntries';
+import { shortcutLabel } from './shortcuts';
 
 const shownFailures = 5;
-const pasteKeys = /Mac|iP(hone|ad)/.test(navigator.platform) ? '⌘V' : 'Ctrl+V';
+const pasteKeys = shortcutLabel({ name: 'V' });
 
 function FilePicker({ upload }) {
   const filesInput = useRef(null);

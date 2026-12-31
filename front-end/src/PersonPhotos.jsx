@@ -1,14 +1,14 @@
 import { useEffect, useId, useState } from 'react';
 import PropTypes from 'prop-types';
-import axios from './axiosConfig';
 import FaceScanStatus from './FaceScanStatus';
 import PhotoAlbumActions from './PhotoAlbumActions';
 import PhotoAlbumModal from './PhotoAlbumModal';
+import { loadPhotoGroups } from './photoGroups';
 import PhotoGrid from './PhotoGrid';
 import PhotoUploadModal from './PhotoUploadModal';
 import PhotoViewer from './PhotoViewer';
 
-function PersonPhotos({ basePath, canAssign = false, startExpanded = false, onCountChange }) {
+function PersonPhotos({ basePath, avatarUrl, canAssign = false, startExpanded = false, onCountChange, onAvatarChange }) {
   const galleryId = useId();
   const [isExpanded, setIsExpanded] = useState(startExpanded);
   const [uploadPath, setUploadPath] = useState(null);
@@ -19,24 +19,16 @@ function PersonPhotos({ basePath, canAssign = false, startExpanded = false, onCo
   const [error, setError] = useState('');
   const photoPath = `${basePath}/photos`;
   const albumPath = `${basePath}/albums`;
-  const taggedPath = canAssign ? null : `${basePath}/tagged_photos`;
 
   useEffect(() => {
     if (!isExpanded) return undefined;
 
     const controller = new AbortController();
-    const load = async (path) => (await axios.get(path, { signal: controller.signal })).data;
-    Promise.all([load(photoPath), load(albumPath), taggedPath ? load(taggedPath) : []])
-      .then(([photos, albums, tagged]) => setGroups([
-        { key: 'photos', photos, path: photoPath, canAssign },
-        ...albums.map((album) => ({ ...album, key: `album-${album.id}`, albumId: album.id, path: `${albumPath}/${album.id}/photos` })),
-        { key: 'tagged', title: 'Also appears in', photos: tagged },
-      ]))
-      .catch(() => {
-        if (!controller.signal.aborted) setError('Could not load photos. Try opening the gallery again.');
-      });
+    loadPhotoGroups(basePath, { withTagged: !canAssign, signal: controller.signal }).then(setGroups).catch(() => {
+      if (!controller.signal.aborted) setError('Could not load photos. Try opening the gallery again.');
+    });
     return () => controller.abort();
-  }, [isExpanded, refreshGallery, photoPath, albumPath, taggedPath, canAssign]);
+  }, [isExpanded, refreshGallery, basePath, avatarUrl, canAssign]);
 
   useEffect(() => {
     if (groups) onCountChange?.(groups.flatMap(({ photos }) => photos).length);
@@ -58,6 +50,14 @@ function PersonPhotos({ basePath, canAssign = false, startExpanded = false, onCo
     ...photo,
     comments: photo.comments.map((comment) => (comment.author.id === author.id ? { ...comment, author } : comment)),
   }));
+
+  const updateAvatar = ({ id, avatar_url: avatarUrl }) => {
+    updatePhotos((photo) => ({
+      ...photo,
+      tags: photo.tags.map((tag) => (tag.person?.id === id ? { ...tag, person: { ...tag.person, avatar_url: avatarUrl } } : tag)),
+    }));
+    onAvatarChange?.();
+  };
 
   const renderGrid = (group) => (
     <PhotoGrid
@@ -122,10 +122,11 @@ function PersonPhotos({ basePath, canAssign = false, startExpanded = false, onCo
           photos={openedGroup.photos}
           photoId={opened.photoId}
           path={openedGroup.path}
-          canAssign={openedGroup.canAssign}
+          canAssign={canAssign && openedGroup === ownPhotos}
           onSelect={(photoId) => setOpened({ key: opened.key, photoId })}
           onChange={updatePhoto}
           onAuthorChange={updateAuthor}
+          onAvatarChange={updateAvatar}
           onClose={() => {
             setOpened(null);
             reloadGallery();
@@ -151,9 +152,11 @@ function PersonPhotos({ basePath, canAssign = false, startExpanded = false, onCo
 
 PersonPhotos.propTypes = {
   basePath: PropTypes.string.isRequired,
+  avatarUrl: PropTypes.string,
   canAssign: PropTypes.bool,
   startExpanded: PropTypes.bool,
   onCountChange: PropTypes.func,
+  onAvatarChange: PropTypes.func,
 };
 
 export default PersonPhotos;
