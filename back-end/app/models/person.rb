@@ -6,6 +6,8 @@
 #
 #  id                 :integer          not null, primary key
 #  adopted            :boolean          default(FALSE), not null
+#  baptism_date       :string
+#  baptism_place      :string
 #  birth_date         :string
 #  birth_place        :string
 #  city               :string
@@ -83,6 +85,9 @@ class Person < ApplicationRecord
                               inverse_of: :grandparent, dependent: :delete_all
   has_many :grandparent_links, class_name: 'GrandparentLink', foreign_key: :grandchild_id,
                                inverse_of: :grandchild, dependent: :delete_all
+  has_many :godparent_links, dependent: :destroy, inverse_of: :person
+  has_many :godchild_links, class_name: 'GodparentLink', foreign_key: :godparent_id,
+                            inverse_of: :godparent, dependent: :nullify
   has_many :relative_suggestions, dependent: :delete_all, inverse_of: :person
   has_many :candidate_suggestions, class_name: 'RelativeSuggestion', foreign_key: :candidate_id,
                                    dependent: :delete_all, inverse_of: :candidate
@@ -113,6 +118,7 @@ class Person < ApplicationRecord
 
   before_create { self.uuid ||= SecureRandom.uuid }
   before_validation :default_first_name
+  before_destroy :keep_godchild_names, prepend: true
 
   # The tree draws children under their parents' couple, so known parents always have one.
   after_save if: -> { saved_change_to_father_id? || saved_change_to_mother_id? } do
@@ -167,6 +173,26 @@ class Person < ApplicationRecord
 
   def display_name
     [first_name, last_name].compact_blank.join(' ').presence || "Person #{id}"
+  end
+
+  def godparents_for_api
+    links = association(:godparent_links).loaded? ? godparent_links : godparent_links.includes(:godparent)
+    links.sort_by(&:id).map(&:as_api)
+  end
+
+  # Replaces the list. Each entry is a person in the tree (`person_id` as uuid) or a free-text `name`.
+  # Unchanged links stay, so saving the same godparents again does not rewrite the changes feed.
+  def replace_godparents!(entries)
+    transaction do
+      remaining = godparent_links.to_a
+      godparent_entries(entries).each do |entry|
+        attributes = godparent_attributes(entry)
+        match = remaining.find { |link| same_godparent_link?(link, attributes) }
+        match ? remaining.delete(match) : godparent_links.create!(attributes)
+      end
+      remaining.each(&:destroy!)
+      godparent_links.reset
+    end
   end
 
   def avatar_checksum
@@ -237,6 +263,37 @@ class Person < ApplicationRecord
     changes = super
     changes['avatar'] = [nil, 'new photo'] if attachment_changes.key?('avatar')
     changes
+  end
+
+  def godparent_entries(entries)
+    return [] if entries.blank?
+    return entries unless entries.respond_to?(:to_h) && !entries.is_a?(Array)
+
+    hash = entries.to_h
+    hash.keys.all? { |key| key.to_s.match?(/\A\d+\z/) } ? hash.values : [hash]
+  end
+
+  def godparent_attributes(entry)
+    entry = entry.to_h.symbolize_keys
+    godparent = Person.find_by!(uuid: entry[:person_id]) if entry[:person_id].present?
+    { godparent:, name: entry[:name].presence || godparent&.display_name }
+  end
+
+  def same_godparent_link?(link, attributes)
+    if attributes[:godparent]
+      link.godparent_id == attributes[:godparent].id
+    else
+      link.godparent_id.nil? && link.name == attributes[:name].to_s.squish.presence
+    end
+  end
+
+  # Hard delete nullifies godparent_id. Keep the name, and drop the link when that name is already stored.
+  def keep_godchild_names
+    godchild_links.find_each do |link|
+      name = link.name.presence || display_name
+      taken = GodparentLink.where(person_id: link.person_id, godparent_id: nil, name:).where.not(id: link.id)
+      taken.exists? ? link.destroy! : link.update_columns(godparent_id: nil, name:, updated_at: Time.current)
+    end
   end
 
   def default_first_name

@@ -28,6 +28,22 @@ RSpec.describe Person::Merge do
     expect(MergedPerson.sole).to have_attributes(merged_into: peter, original_person_id: twin.id)
   end
 
+  it 'keeps the chosen baptism details and moves the godparents' do
+    godparent = FactoryBot.create(:person, first_name: 'Oleg', last_name: 'Morozov')
+    peter.update!(baptism_date: '1980', baptism_place: 'Odesa')
+    twin.update!(baptism_date: '1981', baptism_place: 'Kyiv')
+    peter.replace_godparents!([{ person_id: godparent.uuid }])
+    twin.replace_godparents!([{ person_id: godparent.uuid }, { name: 'Aunt Olga' }])
+
+    merge!(baptism_date: 'b', baptism_place: 'b')
+
+    expect(peter).to have_attributes(baptism_date: '1981', baptism_place: 'Kyiv')
+    expect(peter.godparents_for_api).to contain_exactly(
+      { id: godparent.uuid, name: godparent.display_name, deleted: false },
+      { id: nil, name: 'Aunt Olga', deleted: false }
+    )
+  end
+
   it 'moves the photos, the documents and the children' do
     photo = FactoryBot.create(:photo, person: twin)
     document = FactoryBot.create(:document, person: twin)

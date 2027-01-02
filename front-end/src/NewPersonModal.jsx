@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import axios from './axiosConfig';
+import BaptismFields from './BaptismFields';
+import { emptyBaptismForm } from './baptism';
 import PersonDateField from './PersonDateField';
 import { PersonAvatars } from './PersonAvatar';
 import { buildNewPersonPayload } from './relativeActions';
@@ -21,6 +23,7 @@ const emptyNewPersonForm = {
   endDate: '',
   city: '',
   birthPlace: '',
+  ...emptyBaptismForm,
 };
 
 const requestError = (error, fallback) => error.response?.data?.error || fallback;
@@ -339,6 +342,15 @@ function NewPersonModal({ onClose, onCreated, onImported }) {
               City
               <input type="text" value={form.city} onChange={changeInput('city')} />
             </label>
+            <BaptismFields
+              value={{
+                baptismDate: form.baptismDate,
+                baptismPlace: form.baptismPlace,
+                godparents: form.godparents,
+              }}
+              onChange={(baptism) => setForm((current) => ({ ...current, ...baptism }))}
+              isSaving={isSaving}
+            />
           </div>
           {error && <p className="person-action-error">{error}</p>}
           <div className="person-action-footer">

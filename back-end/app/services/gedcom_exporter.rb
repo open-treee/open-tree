@@ -32,6 +32,11 @@ class GedcomExporter
       add_person(person)
       queue.concat(families_of(person).flat_map { |key, _| children(key) })
     end
+    preload_godparents(@people.keys)
+    @people.keys.each do |person|
+      person.godparent_links.each { |link| @people[link.godparent] ||= nil if link.godparent }
+    end
+    preload_godparents(@people.keys)
     number
   end
 
@@ -70,7 +75,8 @@ class GedcomExporter
     [
       "0 @#{@people[person]}@ INDI", "1 NAME #{format_name(person.first_name, person.last_name)}",
       "1 SEX #{{ 'male' => 'M', 'female' => 'F' }.fetch(person.gender, 'U')}",
-      *event_lines('BIRT', person.birth_date), *event_lines('DEAT', person.end_date), *family_links(person)
+      *event_lines('BIRT', person.birth_date), *baptism_lines(person), *event_lines('DEAT', person.end_date),
+      *family_links(person)
     ]
   end
 
@@ -96,6 +102,29 @@ class GedcomExporter
 
   def event_lines(tag, date)
     date.present? ? ["1 #{tag}", "2 DATE #{date}"] : []
+  end
+
+  def preload_godparents(people)
+    ActiveRecord::Associations::Preloader.new(records: people, associations: { godparent_links: :godparent }).call
+  end
+
+  def baptism_lines(person)
+    links = person.godparent_links.sort_by(&:id)
+    return [] if person.baptism_date.blank? && person.baptism_place.blank? && links.none?
+
+    [
+      '1 BAPM',
+      ("2 DATE #{person.baptism_date}" if person.baptism_date.present?),
+      ("2 PLAC #{person.baptism_place}" if person.baptism_place.present?),
+      *links.flat_map { |link| godparent_lines(link) }
+    ].compact
+  end
+
+  def godparent_lines(link)
+    xref = @people[link.godparent] if link.godparent
+    return ["1 ASSO @#{xref}@", '2 RELA Godparent'] if xref
+
+    ["2 NOTE Godparent: #{link.display_name}"]
   end
 
   def format_name(first_name, last_name)

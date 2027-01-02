@@ -2372,6 +2372,55 @@ dialog.import-modal::backdrop {
   font-size: 13px;
 }
 
+.baptism-fields {
+  display: grid;
+  gap: 10px;
+}
+
+.baptism-more {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.baptism-details {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.baptism-godparents {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.baptism-godparents-label {
+  color: var(--text-body);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.baptism-godparent-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.baptism-godparent-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .person-action-network {
   display: grid;
   gap: 6px;

@@ -108,7 +108,8 @@ class Couple
 
     def new_relative(parents = {})
       fields = attributes.to_h.symbolize_keys
-                         .slice(:first_name, :last_name, :maiden_name, :birth_date, :end_date, :adopted)
+                         .slice(:first_name, :last_name, :maiden_name, :birth_date, :end_date, :adopted,
+                                :baptism_date, :baptism_place, :godparents)
       fields[:first_name] = fields[:first_name]&.upcase_first
       Person::Create.call(fields.merge(parents, gender: RELATIVE_GENDERS.fetch(relationship)))
     end

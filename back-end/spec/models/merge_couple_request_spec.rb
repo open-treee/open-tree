@@ -70,6 +70,10 @@ RSpec.describe MergeCoupleRequest do
     possible_ancestor = FactoryBot.create(:possible_ancestor, descendant: family[:ivan_b]).ancestor
     rejection = FactoryBot.create(:photo_face).rejections.create!(person: family[:ivan_b])
     request.merge_ambiguous_items.create!(person_a: family[:petr], person_b: family[:petr_b])
+    family[:petr].replace_godparents!([{ person_id: family[:ivan].uuid }])
+    family[:petr_b].replace_godparents!([{ person_id: family[:ivan_b].uuid }, { name: 'Aunt Olga' }])
+    family[:petr_b].update!(baptism_date: '1980', baptism_place: 'Odesa')
+    item_for(family[:petr]).update!(choices: { 'baptism_date' => 'b', 'baptism_place' => 'b' })
     request.update!(choices: { 'start_date' => 'b' },
                     merge_ambiguous_items_attributes: [{ id: item_for(family[:ivan]).id,
                                                          choices: { 'first_name' => 'b' } }])
@@ -85,6 +89,11 @@ RSpec.describe MergeCoupleRequest do
     expect(family[:ivan].possible_ancestors).to contain_exactly(possible_ancestor)
     expect(family[:olga].reload).to have_attributes(father: family[:ivan], mother: family[:anna])
     expect(family[:misha].reload.father).to eq family[:petr]
+    expect(family[:petr].reload).to have_attributes(baptism_date: '1980', baptism_place: 'Odesa')
+    expect(family[:petr].godparents_for_api).to contain_exactly(
+      { id: family[:ivan].uuid, name: family[:ivan].display_name, deleted: false },
+      { id: nil, name: 'Aunt Olga', deleted: false }
+    )
     expect(Person.where(id: family.values_at(:ivan_b, :anna_b, :petr_b).map(&:id))).to be_empty
     expect(MergedPerson.pluck(:original_person_id)).to match_array(family.values_at(:ivan_b, :anna_b,
                                                                                     :petr_b).map(&:id))

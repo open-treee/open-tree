@@ -18,7 +18,7 @@ function PersonSearch({ label, onSelect, onUseName, isSaving, initialQuery, take
       isSaving={isSaving}
       initialQuery={initialQuery}
       renderAction={onUseName && ((typedName) => (
-        <button type="submit" className="person-search-name" disabled={isSaving} onClick={() => onUseName(typedName)}>
+        <button type="button" className="person-search-name" disabled={isSaving} onClick={() => onUseName(typedName)}>
           <strong>Use “{typedName}”</strong>
           <span>Only the name, without a person in the tree</span>
         </button>

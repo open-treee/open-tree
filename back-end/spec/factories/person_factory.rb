@@ -6,6 +6,8 @@
 #
 #  id                 :integer          not null, primary key
 #  adopted            :boolean          default(FALSE), not null
+#  baptism_date       :string
+#  baptism_place      :string
 #  birth_date         :string
 #  birth_place        :string
 #  city               :string

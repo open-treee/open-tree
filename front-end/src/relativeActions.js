@@ -1,3 +1,4 @@
+import { baptismFormFrom, baptismPayload } from './baptism.js';
 import { importNetworkOf } from './profileLink.js';
 
 const personRoles = ['man', 'woman'];
@@ -78,6 +79,7 @@ export const buildPersonPayload = ({ relationship, person, parents }) => {
     father_id: parents?.father?.id || '',
     mother_id: parents?.mother?.id || '',
     ...(person.adopted && { adopted: true }),
+    ...baptismPayload(person),
   };
   if (isWomanRelationship(relationship)) {
     attributes.maiden_name = person.maidenName.trim();
@@ -140,6 +142,7 @@ export const personFormFrom = (person) => ({
   telegramUrl: person.telegram_url || '',
   createdById: String(person.created_by_id ?? ''),
   editedById: String(person.edited_by_id ?? ''),
+  ...baptismFormFrom(person),
 });
 
 export const buildContactPayload = (person) => ({
@@ -203,6 +206,7 @@ export const buildRelativePayload = ({ personRole, relationship, person, existin
     birth_date: normalizePersonDate(person.birthDate) ?? person.birthDate.trim(),
     end_date: normalizePersonDate(person.endDate) ?? person.endDate.trim(),
     ...(person.adopted && { adopted: true }),
+    ...baptismPayload(person),
   };
   if (isWomanRelationship(relationship)) {
     attributes.maiden_name = person.maidenName.trim();
@@ -296,6 +300,7 @@ export const buildNewPersonPayload = (person) => {
     end_date: normalizePersonDate(person.endDate) ?? person.endDate.trim(),
     city: person.city.trim(),
     birth_place: person.birthPlace.trim(),
+    ...baptismPayload(person),
   };
   const profileUrl = person.profileUrl.trim();
   const network = importNetworkOf(profileUrl);

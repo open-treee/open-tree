@@ -150,6 +150,18 @@
   color: var(--text-secondary);
 }
 
+.baptism-view {
+  justify-self: stretch;
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  text-align: left;
+}
+
+.baptism-view .baptism-more {
+  justify-self: start;
+}
+
 .person-page-profile dl {
   display: grid;
   justify-self: stretch;

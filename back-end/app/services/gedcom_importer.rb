@@ -20,6 +20,7 @@ class GedcomImporter
   def import!
     persons, couples = Person.transaction do
       persons = @people.transform_values { |person| Person.create!(person_attributes(person)) }
+      link_godparents(persons)
       [persons, create_couples(persons).tap { link_parents(persons) }]
     end
     @people.each { |id, person| self.class.attach_avatar(persons[id], person.photo_url) }
@@ -59,8 +60,23 @@ class GedcomImporter
       last_name: person.last_name,
       gender: { 'M' => 'male', 'F' => 'female' }[person.sex.to_s.strip.upcase],
       birth_date: person.birth_date,
-      end_date: person.death_date
+      end_date: person.death_date,
+      baptism_date: person.baptism_date,
+      baptism_place: person.baptism_place
     }
+  end
+
+  def link_godparents(persons)
+    @people.each do |id, person|
+      child = persons[id]
+      Array(person.godparent_ids).each do |godparent_id|
+        godparent = persons[godparent_id]
+        child.godparent_links.create!(godparent:, name: godparent.display_name) if godparent && godparent != child
+      end
+      Array(person.godparent_names).each do |name|
+        child.godparent_links.find_or_create_by!(godparent: nil, name:)
+      end
+    end
   end
 
   # A FAM is a couple even with one spouse; someone in no FAM as a spouse gets a couple of their

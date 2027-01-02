@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { isDeceased } from './relativeActions';
+import { formatPersonDate, isDeceased } from './relativeActions';
 
 const valueOrDash = (value) => (value === null || value === undefined || value === '' ? '—' : value);
 const yesNo = (value) => (value ? 'Yes' : 'No');
@@ -14,6 +14,11 @@ function PersonDetailsList({ person }) {
     ['Patronymic', valueOrDash(person.third_name)],
     ['Birth date', valueOrDash(person.birth_date)],
     ['Birthplace', valueOrDash(person.birth_place)],
+    ...(person.baptism_date ? [['Baptism date', formatPersonDate(person.baptism_date)]] : []),
+    ...(person.baptism_place ? [['Baptism place', person.baptism_place]] : []),
+    ...(person.godparents?.length
+      ? [['Godparents', person.godparents.map(({ name }) => name).join(', ')]]
+      : []),
     ['End date', valueOrDash(person.end_date)],
     ['City', valueOrDash(person.city)],
     ['Phone', person.phone ? <a href={`tel:${person.phone}`}>{person.phone}</a> : '—'],

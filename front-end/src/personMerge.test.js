@@ -31,3 +31,10 @@ test('combines links and yes or no facts without asking', () => {
 test('asks which profile photo to keep', () => {
   assert.deepEqual(fieldsOf(record({ avatar_url: '/a.png' }), record({ avatar_url: '/b.png' })), ['avatar']);
 });
+
+test('asks which baptism date and place to keep when both records have them', () => {
+  const person = record({ baptism_date: '1980', baptism_place: 'Odesa' });
+  const duplicate = record({ baptism_date: '1981', baptism_place: 'Kyiv' });
+
+  assert.deepEqual(fieldsOf(person, duplicate), ['baptism_date', 'baptism_place']);
+});

@@ -50,7 +50,8 @@ module Api
       end
 
       def person_params
-        params.require(:person).permit(:first_name, :last_name, :maiden_name, :birth_date, :end_date, :adopted)
+        params.require(:person).permit(:first_name, :last_name, :maiden_name, :birth_date, :end_date, :adopted,
+                                       :baptism_date, :baptism_place, godparents: %i[person_id name])
       end
     end
   end

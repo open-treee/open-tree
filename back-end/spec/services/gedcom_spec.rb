@@ -60,6 +60,62 @@ RSpec.describe 'GEDCOM data' do
     expect(exporter.to_gedcom).to eq(output)
   end
 
+  it 'imports and exports baptism date, place and godparents' do
+    allow(GedcomImporter).to receive(:attach_avatar)
+    gedcom = <<~GED
+      0 HEAD
+      1 CHAR UTF-8
+      0 @I1@ INDI
+      1 NAME Mila /Root/
+      1 SEX F
+      1 BAPM
+      2 DATE 15 MAY 2010
+      2 PLAC Odesa
+      1 ASSO @I2@
+      2 RELA Godparent
+      2 NOTE Godparent: Aunt Olga
+      0 @I2@ INDI
+      1 NAME Oleg /Morozov/
+      1 SEX M
+      0 TRLR
+    GED
+
+    parsed = GedcomParser.parse(gedcom)
+    expect(parsed[:people]['I1'].to_h).to include(
+      baptism_date: '15 MAY 2010', baptism_place: 'Odesa', godparent_ids: ['I2'], godparent_names: ['Aunt Olga']
+    )
+
+    GedcomImporter.import!(StringIO.new(gedcom))
+    child = Person.find_by!(first_name: 'Mila')
+    godparent = Person.find_by!(first_name: 'Oleg')
+    expect(child).to have_attributes(baptism_date: '15 MAY 2010', baptism_place: 'Odesa')
+    expect(child.godparents_for_api).to contain_exactly(
+      { id: godparent.uuid, name: 'Oleg Morozov', deleted: false },
+      { id: nil, name: 'Aunt Olga', deleted: false }
+    )
+
+    Couple.create!(woman: child) unless child.couples.any?
+    output = GedcomExporter.new(child.couples.first).to_gedcom
+    expect(output).to include("1 BAPM\n2 DATE 15 MAY 2010\n2 PLAC Odesa")
+    oleg_xref = output[/0 @(I\d+)@ INDI\n1 NAME Oleg \/Morozov\//, 1]
+    expect(output).to include("1 ASSO @#{oleg_xref}@\n2 RELA Godparent")
+    expect(output).to include('2 NOTE Godparent: Aunt Olga')
+  end
+
+  it 'does not take a later place or date as baptism details' do
+    parsed = GedcomParser.parse(<<~GED)
+      0 @I1@ INDI
+      1 NAME Mila /Root/
+      1 BAPM
+      2 DATE 15 MAY 2010
+      1 RESI
+      2 PLAC Kyiv
+      2 DATE 2012
+    GED
+
+    expect(parsed[:people]['I1']).to have_attributes(baptism_date: '15 MAY 2010', baptism_place: nil)
+  end
+
   it 'keeps parser state separate between records and calls' do
     content = "0 @I1@ INDI\n1 BIRT\n2 DATE 1950\n2 DATE 2000\n1 OBJE\n2 FILE first.jpg\n2 FILE second.jpg\n"
     content += "1 NAME Ada /Root/\n1 FAMC @F1@\n1 FAMC @F2@\n0 HEAD\n1 NAME Ignored\n0 @I2@ INDI\n2 DATE 2010\n"

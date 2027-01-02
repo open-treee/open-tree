@@ -9,7 +9,10 @@ class Person < ApplicationRecord
 
     def call
       Person.transaction do
-        Person.create!(attributes.to_h.symbolize_keys.except(:name_tokens, :share_name_tokens)).tap do |person|
+        fields = attributes.to_h.symbolize_keys
+        godparents = fields.delete(:godparents)
+        Person.create!(fields.except(:name_tokens, :share_name_tokens)).tap do |person|
+          person.replace_godparents!(godparents) if godparents
           Couple.create!((person.gender == 'female' ? :woman : :man) => person)
           add_namesake_tokens(person)
           Person::NameToken.keys_for(attributes[:name_tokens]).uniq.each do |key|
