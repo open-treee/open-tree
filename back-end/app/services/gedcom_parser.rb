@@ -62,6 +62,7 @@ class GedcomParser
 
   def parse_person(tag, value, level)
     reset_media(level, tag)
+    reset_event(level, tag)
     case tag
     when 'NAME' then parse_name(value)
     when 'DATE' then parse_date(value)
@@ -78,6 +79,10 @@ class GedcomParser
 
   def reset_media(level, tag)
     @current_media = nil if level == '1' && tag != 'OBJE'
+  end
+
+  def reset_event(level, tag)
+    @current_event = nil if level == '1' && %w[BIRT DEAT BAPM CHR].exclude?(tag)
   end
 
   def parse_person_attribute(tag, value)

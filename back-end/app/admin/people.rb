@@ -140,7 +140,7 @@ ActiveAdmin.register Person do
       row :birth_place
       row :baptism_date
       row :baptism_place
-      row('Godparents') { |person| person.godparent_links.order(:id).map(&:display_name).join(', ').presence }
+      row('Godparents') { |person| person.godparent_links.includes(:godparent).order(:id).map(&:display_name).join(', ').presence }
       row :end_date
       row :deceased
       row :city

@@ -60,6 +60,24 @@ RSpec.describe 'Person baptism' do
     expect(response.parsed_body['godchildren'].pluck('id')).to eq([child.uuid])
   end
 
+  it 'ignores a godparents value that is not a list' do
+    child.replace_godparents!([{ name: 'Aunt Olga' }])
+
+    patch "/api/people/#{child.uuid}", params: { person: { godparents: 'Aunt Olga' } }, as: :json
+
+    expect(response).to have_http_status(:ok)
+    expect(child.godparent_links.reload.sole.name).to eq 'Aunt Olga'
+  end
+
+  it 'clears godparents when the request sends an empty list' do
+    child.replace_godparents!([{ name: 'Aunt Olga' }])
+
+    patch "/api/people/#{child.uuid}", params: { person: { godparents: [] } }, as: :json
+
+    expect(response).to have_http_status(:ok)
+    expect(child.godparent_links.reload).to be_empty
+  end
+
   it 'leaves baptism details unchanged when the request omits them' do
     child.update!(baptism_date: '2010', baptism_place: 'Odesa')
     child.replace_godparents!([{ name: 'Aunt Olga' }])

@@ -118,6 +118,7 @@ class Person < ApplicationRecord
 
   before_create { self.uuid ||= SecureRandom.uuid }
   before_validation :default_first_name
+  before_destroy :keep_godchild_names, prepend: true
 
   # The tree draws children under their parents' couple, so known parents always have one.
   after_save if: -> { saved_change_to_father_id? || saved_change_to_mother_id? } do
@@ -175,14 +176,22 @@ class Person < ApplicationRecord
   end
 
   def godparents_for_api
-    godparent_links.includes(godparent: { avatar_attachment: :blob }).order(:id).map(&:as_api)
+    links = association(:godparent_links).loaded? ? godparent_links : godparent_links.includes(:godparent)
+    links.sort_by(&:id).map(&:as_api)
   end
 
   # Replaces the list. Each entry is a person in the tree (`person_id` as uuid) or a free-text `name`.
+  # Unchanged links stay, so saving the same godparents again does not rewrite the changes feed.
   def replace_godparents!(entries)
     transaction do
-      godparent_links.destroy_all
-      godparent_entries(entries).each { |entry| add_godparent!(entry) }
+      remaining = godparent_links.to_a
+      godparent_entries(entries).each do |entry|
+        attributes = godparent_attributes(entry)
+        match = remaining.find { |link| same_godparent_link?(link, attributes) }
+        match ? remaining.delete(match) : godparent_links.create!(attributes)
+      end
+      remaining.each(&:destroy!)
+      godparent_links.reset
     end
   end
 
@@ -264,10 +273,27 @@ class Person < ApplicationRecord
     hash.keys.all? { |key| key.to_s.match?(/\A\d+\z/) } ? hash.values : [hash]
   end
 
-  def add_godparent!(entry)
+  def godparent_attributes(entry)
     entry = entry.to_h.symbolize_keys
     godparent = Person.find_by!(uuid: entry[:person_id]) if entry[:person_id].present?
-    godparent_links.create!(godparent:, name: entry[:name].presence || godparent&.display_name)
+    { godparent:, name: entry[:name].presence || godparent&.display_name }
+  end
+
+  def same_godparent_link?(link, attributes)
+    if attributes[:godparent]
+      link.godparent_id == attributes[:godparent].id
+    else
+      link.godparent_id.nil? && link.name == attributes[:name].to_s.squish.presence
+    end
+  end
+
+  # Hard delete nullifies godparent_id. Keep the name, and drop the link when that name is already stored.
+  def keep_godchild_names
+    godchild_links.find_each do |link|
+      name = link.name.presence || display_name
+      taken = GodparentLink.where(person_id: link.person_id, godparent_id: nil, name:).where.not(id: link.id)
+      taken.exists? ? link.destroy! : link.update_columns(godparent_id: nil, name:, updated_at: Time.current)
+    end
   end
 
   def default_first_name

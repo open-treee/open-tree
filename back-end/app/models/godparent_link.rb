@@ -32,6 +32,8 @@ class GodparentLink < ApplicationRecord
 
   normalizes :name, with: ->(name) { name.to_s.squish.presence }
 
+  before_validation :remember_godparent_name
+
   validates :godparent_id, uniqueness: {
     scope: :person_id,
     conditions: -> { where.not(godparent_id: nil) }
@@ -52,6 +54,10 @@ class GodparentLink < ApplicationRecord
   end
 
   private
+
+  def remember_godparent_name
+    self.name = godparent.display_name if name.blank? && godparent
+  end
 
   def activity_person_id = person_id
 

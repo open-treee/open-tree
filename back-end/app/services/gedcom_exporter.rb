@@ -32,10 +32,11 @@ class GedcomExporter
       add_person(person)
       queue.concat(families_of(person).flat_map { |key, _| children(key) })
     end
-    exported = @people.keys
-    exported.each do |person|
+    preload_godparents(@people.keys)
+    @people.keys.each do |person|
       person.godparent_links.each { |link| @people[link.godparent] ||= nil if link.godparent }
     end
+    preload_godparents(@people.keys)
     number
   end
 
@@ -103,8 +104,12 @@ class GedcomExporter
     date.present? ? ["1 #{tag}", "2 DATE #{date}"] : []
   end
 
+  def preload_godparents(people)
+    ActiveRecord::Associations::Preloader.new(records: people, associations: { godparent_links: :godparent }).call
+  end
+
   def baptism_lines(person)
-    links = person.godparent_links.includes(:godparent).order(:id)
+    links = person.godparent_links.sort_by(&:id)
     return [] if person.baptism_date.blank? && person.baptism_place.blank? && links.none?
 
     [

@@ -97,8 +97,23 @@ RSpec.describe 'GEDCOM data' do
     Couple.create!(woman: child) unless child.couples.any?
     output = GedcomExporter.new(child.couples.first).to_gedcom
     expect(output).to include("1 BAPM\n2 DATE 15 MAY 2010\n2 PLAC Odesa")
-    expect(output).to include('2 RELA Godparent')
+    oleg_xref = output[/0 @(I\d+)@ INDI\n1 NAME Oleg \/Morozov\//, 1]
+    expect(output).to include("1 ASSO @#{oleg_xref}@\n2 RELA Godparent")
     expect(output).to include('2 NOTE Godparent: Aunt Olga')
+  end
+
+  it 'does not take a later place or date as baptism details' do
+    parsed = GedcomParser.parse(<<~GED)
+      0 @I1@ INDI
+      1 NAME Mila /Root/
+      1 BAPM
+      2 DATE 15 MAY 2010
+      1 RESI
+      2 PLAC Kyiv
+      2 DATE 2012
+    GED
+
+    expect(parsed[:people]['I1']).to have_attributes(baptism_date: '15 MAY 2010', baptism_place: nil)
   end
 
   it 'keeps parser state separate between records and calls' do

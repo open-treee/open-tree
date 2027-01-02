@@ -18,7 +18,7 @@ module Api
     def index
       searching = params.key?(:q)
       people = searching ? search(Person.all, params[:q]).with_relatives : Person.order(:last_name, :first_name, :id)
-      people = people.includes(:father, :mother, :godparent_links, avatar_attachment: :blob)
+      people = people.includes(:father, :mother, { godparent_links: :godparent }, avatar_attachment: :blob)
       render json: people.map { |person| searching ? person.decorate.search_attributes : person.decorate.attributes }
     end
 
@@ -38,10 +38,11 @@ module Api
 
     def update
       attributes = person_params
-      godparents = attributes.delete(:godparents) if godparents_given?
+      godparents_given = attributes.key?(:godparents)
+      godparents = attributes.delete(:godparents)
       Person.transaction do
         @person.update!(attributes)
-        @person.replace_godparents!(godparents) if godparents_given?
+        @person.replace_godparents!(godparents) if godparents_given
       end
       render json: @person.decorate.attributes
     end
@@ -95,10 +96,6 @@ module Api
     end
 
     # father_id/mother_id arrive as public ids; blank clears a parent.
-    def godparents_given?
-      params[:person]&.key?(:godparents)
-    end
-
     def person_params
       attributes = params.require(:person).permit(*PERSON_FIELDS, :father_id, :mother_id, :created_by_id, :edited_by_id)
       %i[father_id mother_id].each do |key|

@@ -65,12 +65,27 @@ RSpec.describe GodparentLink do
     expect(link.errors[:godparent]).to include('cannot be the same person.')
   end
 
+  it 'stores the linked godparent name when none is given' do
+    link = described_class.create!(person: child, godparent:)
+
+    expect(link.name).to eq 'Oleg Morozov'
+  end
+
   it 'keeps the stored name after the godparent is hard-deleted' do
     link = described_class.create!(person: child, godparent:, name: godparent.display_name)
 
     Person::HardDelete.call(godparent)
 
     expect(link.reload).to have_attributes(godparent_id: nil, name: 'Oleg Morozov')
+  end
+
+  it 'hard-deletes a godparent whose name is already stored as free text' do
+    described_class.create!(person: child, godparent:, name: godparent.display_name)
+    described_class.create!(person: child, name: godparent.display_name)
+
+    Person::HardDelete.call(godparent)
+
+    expect(child.godparent_links.reload.map { |link| [link.godparent_id, link.name] }).to eq [[nil, 'Oleg Morozov']]
   end
 
   it 'removes the links of a hard-deleted child' do

@@ -26,6 +26,6 @@
 FactoryBot.define do
   factory :godparent_link do
     person
-    name { 'Godparent' }
+    sequence(:name) { |n| "Godparent #{n}" }
   end
 end
