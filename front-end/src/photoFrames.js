@@ -10,7 +10,7 @@ export const minSide = 0.04;
 export const maxSide = 0.8;
 export const sideStep = 0.01;
 
-const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+export const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
 export const frameAround = ({ point, side }, ratio) => {
   const width = Math.min(ratio > squareRatio ? side / ratio : side, photoEnd);
@@ -28,7 +28,7 @@ export const faceTargets = ({ width, height, boxes }) => boxes.map((box) => ({
   side: clamp((Math.max(box.width, box.height) * facePadding) / Math.min(width, height), minSide, maxSide),
 }));
 
-const centerOf = ({ x, y, width, height }) => ({ x: x + width / half, y: y + height / half });
+export const centerOf = ({ x, y, width, height }) => ({ x: x + width / half, y: y + height / half });
 
 const withoutRepeats = (faces) => faces.reduce((kept, face) => (
   kept.some(({ box }) => contains(box, centerOf(face.box))) ? kept : [...kept, face]

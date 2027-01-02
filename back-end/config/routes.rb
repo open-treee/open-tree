@@ -32,6 +32,7 @@ Rails.application.routes.draw do
       resource :odnoklassniki_avatar, only: :create, module: :people
       resource :avatar, only: :destroy, module: :people
       resource :profile, only: :show, module: :people
+      resources :duplicates, only: :destroy, module: :people
       resources :tagged_photos, only: :index, module: :people
       resource :face, only: :update, module: :people
     end
@@ -83,6 +84,7 @@ Rails.application.routes.draw do
     post 'facebook_extension/lookup', to: 'facebook_extension#lookup'
     post 'facebook_extension/people', to: 'facebook_extension#create'
     patch 'facebook_extension/people/:uuid', to: 'facebook_extension#update'
+    post 'facebook_extension/people/:uuid/spouse', to: 'facebook_extension#create_spouse'
     post 'facebook_extension/people/:uuid/albums', to: 'facebook_extension#create_album'
     get 'facebook_extension/people/:uuid/photos', to: 'facebook_extension#photos'
     ['', '/albums/:album_id'].each do |owner|

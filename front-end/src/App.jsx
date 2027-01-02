@@ -69,6 +69,8 @@ import {
   personFormFrom,
   personActions,
 } from './relativeActions';
+import { personPageHint, personPageShortcut } from './personPageShortcut';
+import { deleteAvatar, saveAvatar } from './personRequests';
 import { treeCanvasBackgroundPosition } from './treeCanvasStyle';
 import { cascadeCards, grandparentX, groupSpouses, linkSourceX, slotX, spouseSlots } from './spouseGroups';
 const axios = axiosConfig;
@@ -387,20 +389,19 @@ function App({ onSignOut }) {
     }, 250);
   };
 
+  const reloadTree = () => fetchTree(selectedFamilyId);
+
   const uploadAvatar = async (role, file) => {
     const personId = selectedNode?.attributes?.[role]?.person_id;
     if (!personId || !file) {
       return;
     }
 
-    const formData = new FormData();
-    formData.append('person[avatar]', file);
-
     try {
       setIsUploading(true);
       setPersonActionError('');
-      await axios.patch(`/api/people/${personId}`, formData);
-      await fetchTree(selectedFamilyId);
+      await saveAvatar(personId, file);
+      await reloadTree();
     } catch (error) {
       setPersonActionError(error.response?.data?.error || 'Unable to save the photo.');
     } finally {
@@ -719,8 +720,8 @@ function App({ onSignOut }) {
     const birthDate = formatBirthDate(person);
 
     return (
-      <g>
-        <title>{person.adopted ? `${fullName} (adopted)` : fullName}</title>
+      <g data-person-id={person.person_id}>
+        <title>{`${person.adopted ? `${fullName} (adopted)` : fullName}\n${personPageHint}`}</title>
         {showPossibleAncestors && renderPossibleAncestorMarker(person, xOffset)}
         <defs>
           <clipPath id={clipId}>
@@ -895,6 +896,7 @@ function App({ onSignOut }) {
     [couple.attributes.start_date, couple.attributes.end_date].some(Boolean)
       && `Married: ${formatPersonDate(couple.attributes.start_date || '') || '?'} – ${formatPersonDate(couple.attributes.end_date || '') || '?'}`,
     'Double-click to edit',
+    personPageHint,
   ].filter(Boolean).join('\n');
 
   // Deeper in the tree: the last couple in front, earlier partners stacked behind the last partner,
@@ -918,6 +920,7 @@ function App({ onSignOut }) {
               {renderPerson(partner.person, frontX, onClick, partner.role,
                 () => openPersonReplacement(partner.couple, partner.role), false)}
               <rect
+                data-person-id={partner.person.deleted ? undefined : partner.person.person_id}
                 className="tree-spouse-shade"
                 width={personWidth}
                 height={personHeight}
@@ -1705,8 +1708,8 @@ function App({ onSignOut }) {
     try {
       setIsUploading(true);
       setPersonActionError('');
-      await axios.delete(`/api/people/${selectedPerson.person_id}/avatar`);
-      await fetchTree(selectedFamilyId);
+      await deleteAvatar(selectedPerson.person_id);
+      await reloadTree();
     } catch (error) {
       setPersonActionError(error.response?.data?.error || 'Unable to delete the photo.');
     } finally {
@@ -1751,7 +1754,7 @@ function App({ onSignOut }) {
       onAssigned={() => fetchTree(selectedFamilyId)}
     />
   );
-  const photoUpload = isPhotoUploadOpen && <LoosePhotosModal onClose={closePhotoUpload} />;
+  const photoUpload = isPhotoUploadOpen && <LoosePhotosModal onAvatarChange={reloadTree} onClose={closePhotoUpload} />;
   const activityFeed = isActivityFeedOpen && (
     <ActivityFeedPage onClose={closeActivityFeed} onOpenPerson={openPersonInTree} />
   );
@@ -2161,7 +2164,11 @@ function App({ onSignOut }) {
                   </ul>
                 </section>
               )}
-              <PersonPhotos key={`photos-${selectedPerson.person_id}`} basePath={`/api/people/${selectedPerson.person_id}`} />
+              <PersonPhotos
+                key={`photos-${selectedPerson.person_id}`}
+                basePath={`/api/people/${selectedPerson.person_id}`}
+                onAvatarChange={reloadTree}
+              />
               <PersonHistory key={`history-${selectedPerson.person_id}`} personId={selectedPerson.person_id} />
               <form className="person-action-form" onSubmit={handlePersonEditSubmit}>
                 <div className="person-action-fields">
@@ -2668,7 +2675,7 @@ function App({ onSignOut }) {
         </div>
       )}
       {cropRequest && (
-        <AvatarCropModal file={cropRequest.file} onCancel={closeCropModal} onSave={handleCropSave} />
+        <AvatarCropModal source={cropRequest.file} onCancel={closeCropModal} onSave={handleCropSave} />
       )}
       {isImportModalOpen && <GedcomImportModal onClose={closeImportModal} onImported={handleGedcomImported} />}
       {isNewPersonModalOpen && (
@@ -2694,6 +2701,7 @@ function App({ onSignOut }) {
       <div
         id="treeWrapper"
         ref={treeContainer}
+        {...personPageShortcut}
         style={{
           width: '100%',
           height: '100vh',

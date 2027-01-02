@@ -1,5 +1,7 @@
 import { formatPersonDate, isDeceased, linksFrom, normalizePersonDate } from './relativeActions.js';
 
+export const genderNames = { male: 'Male', female: 'Female' };
+
 const textKind = { toDraft: (value) => value || '', fromDraft: (draft) => draft.trim() };
 
 export const factKinds = {

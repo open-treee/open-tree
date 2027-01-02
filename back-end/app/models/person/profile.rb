@@ -8,7 +8,7 @@ class Person < ApplicationRecord
 
     def to_h
       {
-        person: @person.decorate.attributes.merge(name: @person.display_name),
+        person: @person.decorate.search_attributes.merge(name: @person.display_name),
         parents: cards([@person.father, @person.mother]),
         marriages:,
         children: cards(children),

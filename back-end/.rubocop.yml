@@ -35,7 +35,7 @@ RSpec/NamedSubject:
 Rails/SkipsModelValidations:
   Exclude:
     - 'spec/performance/admin_couples_new_performance_spec.rb'
-    - 'app/models/merge_couple_request/merger.rb'
+    - 'app/models/person/merger.rb'
 
 Metrics/BlockLength:
   AllowedMethods:

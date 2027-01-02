@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
+import AvatarCropModal from './AvatarCropModal';
 import FaceMatchesModal from './FaceMatchesModal';
 import { personPagePath, personTreePath } from './familyTreeSelection';
 import Icon from './Icon';
 import PersonAvatar from './PersonAvatar';
+import { saveAvatar } from './personRequests';
 import PersonSearch from './PersonSearch';
 import PhotoAuthor from './PhotoAuthor';
 import PhotoBackSide from './PhotoBackSide';
@@ -17,13 +19,14 @@ import { useRequest } from './useRequest';
 
 function PhotoPanel({
   photo, path, canAssign, ratio, target, onTargetChange, highlightedTagId, onHighlight,
-  suggestions, onHighlightFace, onFacesChange, onSigned, onChange, onBackChange, onAuthorChange, onRemoved,
+  suggestions, onHighlightFace, onFacesChange, onSigned, onChange, onBackChange, onAuthorChange, onAvatarChange, onRemoved,
 }) {
   const [isCommenting, setIsCommenting] = useState(false);
   const [isAssigning, setIsAssigning] = useState(false);
   const [editedTagId, setEditedTagId] = useState(null);
   const [searchedTagId, setSearchedTagId] = useState(null);
   const [newTagId, setNewTagId] = useState(null);
+  const [avatarTagId, setAvatarTagId] = useState(null);
   const { isSaving, error, send } = useRequest();
 
   const addTag = (who) => send(async () => {
@@ -56,9 +59,10 @@ function PhotoPanel({
   };
 
   const removePhoto = () => {
-    if (!window.confirm('Delete this photo and its comments?')) return;
+    const ownerNote = photo.owner ? ` It will also disappear from the photos of ${photo.owner.name}.` : '';
+    if (!window.confirm(`Delete this photo together with its comments and likes?${ownerNote} This cannot be undone.`)) return;
     send(async () => {
-      await deletePhotoResource(`${path}/${photo.id}`);
+      await deletePhotoResource(`/api/photos/${photo.id}`);
       onRemoved();
     });
   };
@@ -68,6 +72,11 @@ function PhotoPanel({
     onRemoved();
   });
 
+  const saveTagAvatar = async (file) => {
+    onAvatarChange(await saveAvatar(avatarTag.person.id, file));
+    setAvatarTagId(null);
+  };
+
   const signSuggested = (tags) => {
     onSigned(tags);
     setNewTagId(tags[0].id);
@@ -75,6 +84,7 @@ function PhotoPanel({
 
   const newTag = photo.tags.find(({ id }) => id === newTagId);
   const searchedTag = photo.tags.find(({ id }) => id === searchedTagId);
+  const avatarTag = photo.tags.find(({ id }) => id === avatarTagId);
   const taggedIds = photo.tags.flatMap(({ person }) => person?.id ?? []);
   const errorMessage = error && <p className="import-modal-error" role="alert">{error}</p>;
 
@@ -175,6 +185,18 @@ function PhotoPanel({
                   <PersonAvatar url={tag.person?.avatar_url} name={tag.name} />
                   <span>{tag.name}</span>
                 </a>
+                {tag.person && !tag.person.avatar_url && (
+                  <button
+                    type="button"
+                    className="photo-panel-action"
+                    aria-label={`Use this photo as the avatar of ${tag.name}`}
+                    title="Use this photo as their avatar"
+                    aria-haspopup="dialog"
+                    onClick={() => setAvatarTagId(tag.id)}
+                  >
+                    <Icon name="camera" />
+                  </button>
+                )}
                 {tag.person
                   ? <a className="photo-panel-link" href={personTreePath(tag.person.id)} target="_blank">Show in tree</a>
                   : (
@@ -189,7 +211,7 @@ function PhotoPanel({
                   )}
                 <button
                   type="button"
-                  className="photo-panel-find"
+                  className="photo-panel-action"
                   aria-label={`Find ${tag.name} on other photos`}
                   title="Find on other photos"
                   onClick={() => setSearchedTagId(tag.id)}
@@ -278,6 +300,14 @@ function PhotoPanel({
           }}
         />
       )}
+      {avatarTag && (
+        <AvatarCropModal
+          source={photo.image_url}
+          face={avatarTag}
+          onCancel={() => setAvatarTagId(null)}
+          onSave={saveTagAvatar}
+        />
+      )}
       <div className="person-photo-actions photo-panel-footer">
         {canAssign && !isAssigning && (
           <button type="button" className="import-modal-primary" onClick={() => setIsAssigning(true)}>Assign to person</button>
@@ -288,9 +318,7 @@ function PhotoPanel({
         {photo.facebook_url && (
           <a className="import-modal-secondary" href={photo.facebook_url} target="_blank" rel="noreferrer">Facebook source</a>
         )}
-        {path && (
-          <button type="button" className="person-photo-delete" disabled={isSaving} onClick={removePhoto}>Delete photo</button>
-        )}
+        <button type="button" className="person-photo-delete" disabled={isSaving} onClick={removePhoto}>Delete photo</button>
       </div>
     </>
   );
@@ -312,6 +340,7 @@ PhotoPanel.propTypes = {
   onChange: PropTypes.func.isRequired,
   onBackChange: PropTypes.func.isRequired,
   onAuthorChange: PropTypes.func.isRequired,
+  onAvatarChange: PropTypes.func.isRequired,
   onRemoved: PropTypes.func.isRequired,
 };
 

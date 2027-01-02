@@ -93,7 +93,7 @@ PhotoGrid.propTypes = {
   photos: PropTypes.arrayOf(PropTypes.object).isRequired,
   path: PropTypes.string,
   onOpen: PropTypes.func.isRequired,
-  onDeleted: PropTypes.func.isRequired,
+  onDeleted: PropTypes.func,
 };
 
 export default PhotoGrid;

@@ -1158,55 +1158,11 @@
   font-size: 13px;
 }
 
-.crop-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: var(--overlay-strong);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 50;
-  padding: 24px;
-}
-
-.crop-modal {
-  background: var(--surface);
-  border-radius: 16px;
-  padding: 20px;
-  width: min(420px, 100%);
-  box-shadow: 0 24px 60px rgba(var(--shadow-rgb), 0.3);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.crop-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.crop-modal-header h3 {
-  margin: 0;
-  font-size: 18px;
-}
-
-.crop-modal-close {
-  border: none;
-  background: transparent;
-  font-size: 18px;
-  cursor: pointer;
-}
-
-.crop-modal-subtitle {
-  margin: 0;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
 .cropper-stage {
   position: relative;
-  width: 320px;
+  display: flex;
+  justify-content: center;
+  width: min(320px, 100%);
   height: 320px;
   margin: 0 auto;
   border-radius: 16px;
@@ -1215,7 +1171,8 @@
 }
 
 .cropper-stage canvas {
-  display: block;
+  flex-shrink: 0;
+  touch-action: none;
 }
 
 .cropper-stage:active {
@@ -1231,41 +1188,6 @@
   border: 2px solid rgba(255, 255, 255, 0.8);
   box-shadow: 0 0 0 999px var(--overlay);
   pointer-events: none;
-}
-
-.cropper-zoom {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 14px;
-}
-
-.cropper-zoom input {
-  width: 100%;
-}
-
-.crop-modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
-.crop-modal-secondary,
-.crop-modal-primary {
-  border-radius: 8px;
-  padding: 8px 14px;
-  border: none;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-.crop-modal-secondary {
-  background: var(--surface-muted);
-}
-
-.crop-modal-primary {
-  background: var(--accent-solid);
-  color: var(--accent-contrast);
 }
 
 .photo-drop-indicator {

@@ -22,6 +22,21 @@ RSpec.describe PartialDate do
     end
   end
 
+  describe '.normalize' do
+    {
+      'March 12, 1975' => '1975-03-12',
+      '12 марта 1975 г.' => '1975-03-12',
+      '12 березня 1975' => '1975-03-12',
+      '1975' => '1975',
+      ' 12  марта ' => '12 марта',
+      nil => ''
+    }.each do |text, date|
+      it "writes #{text.inspect} as #{date.inspect}" do
+        expect(described_class.normalize(text)).to eq(date)
+      end
+    end
+  end
+
   describe '.same?' do
     it 'compares the parts both dates have' do
       expect(described_class.same?('1990-09-18', '18 SEP 1990')).to be true

@@ -130,6 +130,15 @@ RSpec.describe 'Photo uploads' do
       expect(ActiveStorage::Attachment.where(record: photo)).to be_empty
     end
 
+    it 'deletes any photo by its own address' do
+      photo = FactoryBot.create(:photo, person: FactoryBot.create(:person))
+
+      delete api_photo_path(photo), headers: csrf_headers
+
+      expect(response).to have_http_status(:no_content)
+      expect(Photo.exists?(photo.id)).to be false
+    end
+
     it 'edits and clears the description of an album photo' do
       album = FactoryBot.create(:album, person: FactoryBot.create(:person))
       photo = FactoryBot.create(:photo, album:)

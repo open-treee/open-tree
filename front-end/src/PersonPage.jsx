@@ -6,17 +6,17 @@ import axios from './axiosConfig';
 import EditableFact from './EditableFact';
 import Icon from './Icon';
 import PersonAvatar from './PersonAvatar';
-import PersonFacts from './PersonFacts';
+import PersonDuplicates from './PersonDuplicates';
 import PersonMedia from './PersonMedia';
+import { deleteAvatar, saveAvatar } from './personRequests';
 import { personPagePath, personTreePath } from './familyTreeSelection';
-import { personFacts } from './factFields';
+import { genderNames, personFacts } from './factFields';
 import { formatPersonDate, lifeYears } from './relativeActions';
 import './PersonPage.css';
 
 const NOT_FOUND = 404;
 const profileAvatarSize = 128;
 const relativeAvatarSize = 44;
-const duplicateAvatarSize = 56;
 
 const roles = {
   parent: { male: 'Father', female: 'Mother', unknown: 'Parent' },
@@ -32,8 +32,6 @@ const links = (urls) => urls.length > 0 && urls.map(link);
 const marriageYears = ({ wedding_date: start, marriage_end_date: end }) => (
   start || end ? `Married ${[start || '?', end].filter(Boolean).map(formatPersonDate).join(' – ')}` : ''
 );
-
-const genderNames = { male: 'Male', female: 'Female' };
 
 const factDisplay = {
   text: (value) => value,
@@ -110,45 +108,10 @@ Family.propTypes = {
   }).isRequired,
 };
 
-function Duplicates({ people }) {
-  return (
-    <section className="person-page-card" id="duplicates">
-      <h2>Possible duplicates {people.length > 0 && <span>{people.length}</span>}</h2>
-      {!people.length && <p className="person-action-note">No one else in the tree has a similar name and the same birth date.</p>}
-      <ul className="duplicate-cards" hidden={!people.length}>
-        {people.map((person) => (
-          <li key={person.id}>
-            <PersonAvatar url={person.avatar_url} name={person.name} size={duplicateAvatarSize} />
-            <div>
-              <a href={personPagePath(person.id)} target="_blank"><strong>{person.name}</strong></a>
-              <span className={`duplicate-reason ${person.same_birth_date ? 'duplicate-reason--strong' : ''}`}>
-                {person.same_birth_date ? 'Similar name, same birth date' : 'Same name, birth date not known'}
-              </span>
-              {person.shared_relatives.length > 0 && (
-                <span className="duplicate-reason duplicate-reason--strong">Same relatives: {person.shared_relatives.join(', ')}</span>
-              )}
-              <PersonFacts person={person} />
-              <a href={personTreePath(person.id)} target="_blank">Show in tree</a>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-Duplicates.propTypes = {
-  people: PropTypes.arrayOf(PropTypes.shape({
-    id: PropTypes.string.isRequired,
-    name: PropTypes.string.isRequired,
-    same_birth_date: PropTypes.bool.isRequired,
-    shared_relatives: PropTypes.arrayOf(PropTypes.string).isRequired,
-  })).isRequired,
-};
-
 function PersonPage({ personId }) {
   const [profile, setProfile] = useState(null);
   const [error, setError] = useState('');
+  const [mergeCount, setMergeCount] = useState(0);
   const person = profile?.person;
 
   const load = useCallback((signal) => (
@@ -175,11 +138,19 @@ function PersonPage({ personId }) {
     await load();
   };
 
-  const saveAvatar = async (file) => {
-    const form = new FormData();
-    form.append('person[avatar]', file);
-    await axios.patch(`/api/people/${personId}`, form);
+  const changeAvatar = async (file) => {
+    await saveAvatar(personId, file);
     await load();
+  };
+
+  const removeAvatar = async () => {
+    await deleteAvatar(personId);
+    await load();
+  };
+
+  const showMerged = async () => {
+    await load();
+    setMergeCount((count) => count + 1);
   };
 
   const saveWedding = (coupleId) => async (value) => {
@@ -200,7 +171,16 @@ function PersonPage({ personId }) {
           <header className="person-page-card person-page-profile">
             {person.deleted
               ? <PersonAvatar url={person.avatar_url} name={person.name} size={profileAvatarSize} />
-              : <AvatarEditor url={person.avatar_url} name={person.name} size={profileAvatarSize} onSave={saveAvatar} />}
+              : (
+                <AvatarEditor
+                  personId={person.id}
+                  url={person.avatar_url}
+                  name={person.name}
+                  size={profileAvatarSize}
+                  onSave={changeAvatar}
+                  onDelete={removeAvatar}
+                />
+              )}
             <h1>{person.name}</h1>
             <p>{lifeYears(person)}</p>
             {person.deleted && <p className="import-modal-error">Deleted from the tree</p>}
@@ -241,8 +221,8 @@ function PersonPage({ personId }) {
           </header>
           <div className="person-page-sections">
             <Family profile={profile} />
-            <Duplicates people={profile.duplicates} />
-            {!person.deleted && <PersonMedia person={person} />}
+            <PersonDuplicates person={person} duplicates={profile.duplicates} onMerged={showMerged} />
+            {!person.deleted && <PersonMedia key={mergeCount} person={person} onAvatarChange={() => load()} />}
           </div>
         </main>
       )}
